@@ -5,6 +5,47 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-11-30
 
+### Metadata editor: edits kept after a restart (titles, genres, players)
+
+- **Root cause:** a game listed in more than one system's game-directory
+  file (eg. SNES and a collection of your own like My SNES picks) is owned by
+  the file Pegasus reads first (folder-name order): that file's title,
+  genres and players win, and the others only fill what it lacks. The
+  editor (and the scraper) saved into the file of the system the game was
+  opened from: right away the game showed the edit (it's changed in place),
+  but after a restart the owning file's values came back. A title always
+  went back; genres and players went back when the owning file had its own
+  (an import or a scrape writes them), which is why players looked like
+  they never saved and titles and genres only "at times". Build 2289's
+  test showed it: Chrono Trigger, edited from SNES, lost its title after a
+  restart, and kept its genres and players only because My SNES picks had
+  none for it.
+- **Fix:** an edit is written into every game-directory entry that lists
+  the game (the system's file it was opened from, and each other file, and
+  any second entry in the same file), so whichever file owns the game has
+  it. The scraper's saves go the same way. Each other file is read and
+  written once, backed up first for a hand edit (as the file itself is).
+  The log names the other files ("saved in its other entries too: ..."),
+  and warns when a file read before the game directory (the Pegasus X
+  folder's metafiles folder) lists the game too, as its values would still
+  win there.
+- **Also:** clearing Players set the loaded game to 0 players until the
+  next start; it's 1 now (as a game with no players line reads).
+- **Faster saves:** finding a collection's file and the other entries no
+  longer reads every system's file each save: what each file has
+  (collections, game files) is kept and read again only when the file
+  changes (size or time); a file Pegasus X just wrote is kept as written.
+- **Not changed:** the files Pegasus reads and their order, what the
+  editor shows, the XBSX theme, the server.
+- **Tests:** test-env 17b (as 2289, harder): My SNES picks now has its own
+  genre and players for Chrono Trigger before the edit from SNES; after
+  saving, after a restart and after a cached restart, Chrono Trigger, Super
+  Mario World and Zelda must have the edited title, genres and players, and
+  both of Chrono Trigger's entries must have the edit.
+- **Files:** src/backend/providers/esde/EsdeProvider.cpp,
+  model/internal/settings/Settings.cpp, tests/testenv/run.sh, CHANGELOG.md.
+- **Commit:** "Metadata editor: edits go into every entry of the game".
+
 ### Test environment: do the metadata editor's saves survive a restart? (no fix yet)
 
 - **What:** a test-only hook (PEGASUSX_TEST_EDITS, PEGASUSX_TEST_DETAILS:

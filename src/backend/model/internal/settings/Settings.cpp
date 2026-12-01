@@ -2956,7 +2956,7 @@ void apply_scraped(model::Game& game, const QVariantMap& changes)
         else if (key == QLatin1String("release"))
             game.setReleaseDate(QDate::fromString(it.value().toString().left(10), Qt::ISODate));
         else if (key == QLatin1String("players"))
-            game.setPlayerCount(it.value().toInt());
+            game.setPlayerCount(qMax(1, it.value().toInt()));  // (cleared: 1, as a game with no players line reads)
         else if (key == QLatin1String("rating"))
             game.setRating(it.value().toString().remove(QLatin1Char('%')).toFloat() / 100.f);
         else if (key.startsWith(QLatin1String("x-")))

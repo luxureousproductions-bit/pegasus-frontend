@@ -967,6 +967,22 @@ mv "$T/cfg-before-meta" "$CFG"
 # then the cached library): each game's title, genres and players written down each time.
 # Chrono Trigger is in two systems (SNES and My SNES picks): edited from SNES.
 cp -a "$CFG" "$T/cfg-before-edit"
+# My SNES picks (read first: it owns Chrono Trigger) has its own genre and players for it,
+# as an import or a scrape writes them: the edit from SNES has to win over them
+python3 - "$CFG/gamedirectory/my_snes_picks/metadata.pegasus.txt" <<'PY'
+import sys
+p = sys.argv[1]
+lines = open(p, encoding="utf-8").read().split("\n")
+out, in_ct = [], False
+for line in lines:
+    out.append(line)
+    if line.startswith("game: "):
+        in_ct = line.startswith("game: Chrono Trigger")
+    if in_ct and line.startswith("file: "):
+        out += ["genre: Picks genre", "players: 2"]
+        in_ct = False
+open(p, "w", encoding="utf-8").write("\n".join(out))
+PY
 SNES_NAME="$(grep -h '^collection:' "$CFG/gamedirectory/snes/metadata.pegasus.txt" | head -n 1 | sed 's/^collection: *//')"
 cat > "$T/edits.json" <<JSON
 [
@@ -1367,6 +1383,13 @@ for name, when in [("edit-details-1.txt.after-save", "right after saving"), ("ed
         ok = r is not None and (genre is None or r[1] == "genre: " + genre) and r[2] == "players: " + players
         print(("OK: " if ok else "FAILED: ") + "%s, %s: %s" % (title, when, " | ".join(r) if r else "not there: " + "; ".join(
             l for l in lines if path in l)))
+# both of Chrono Trigger's entries have the edit (SNES's, where it was saved, and My SNES picks', read first)
+for f in ("edit-after_snes.txt", "edit-after_my_snes_picks.txt"):
+    text = "\n".join(read(f))
+    block = text[text.find("game: Chrono Trigger"):].split("\n\n")[0]
+    ok = block.startswith("game: Chrono Trigger Edited") and "players: 3" in block and "Picks genre" not in block \
+        and "Role-playing" in block
+    print(("OK: " if ok else "FAILED: ") + "%s: %s" % (f, " / ".join(block.split("\n")[:6])))
 PY
     echo
     echo "## Library > Metadata (17-metadata*)"

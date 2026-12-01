@@ -3627,6 +3627,99 @@ QString custom_key(const EmulatorSetup& setup, const QString& collection_name, c
     const QString system = setup.system_for(short_name, collection_name);
     return system.isEmpty() ? QStringLiteral("collection:") % collection_name.toLower() : system;
 }
+// Pegasus X: what each game-directory file has (its collections, the game
+// files it lists), read again only when the file changed (its size or time),
+// so a save doesn't read every system's file each time
+struct FileIndex {
+    qint64 size = -1;
+    qint64 mtime = -1;
+    QStringList collections;
+    QSet<QString> games;
+};
+QMutex& file_index_mutex()
+{
+    static QMutex mutex;
+    return mutex;
+}
+QHash<QString, FileIndex>& file_index_cache()
+{
+    static QHash<QString, FileIndex> cache;
+    return cache;
+}
+FileIndex index_from(const MetaFile& file, const QFileInfo& info)
+{
+    FileIndex out;
+    out.size = info.size();
+    out.mtime = info.lastModified().toMSecsSinceEpoch();
+    for (const MetaBlock& block : file.blocks) {
+        if (block.is_collection) {
+            out.collections.append(block.name);
+            continue;
+        }
+        for (const QString& game : file.game_files(block))
+            out.games.insert(game);
+    }
+    return out;
+}
+FileIndex file_index(const QString& path)
+{
+    const QFileInfo info(path);
+    if (!info.isFile())
+        return {};
+    {
+        QMutexLocker lock(&file_index_mutex());
+        const auto it = file_index_cache().constFind(path);
+        if (it != file_index_cache().cend() && it->size == info.size() && it->mtime == info.lastModified().toMSecsSinceEpoch())
+            return *it;
+    }
+    MetaFile file;
+    if (!file.load(path))
+        return {};
+    const FileIndex out = index_from(file, info);
+    QMutexLocker lock(&file_index_mutex());
+    file_index_cache().insert(path, out);
+    return out;
+}
+// (a file just written: what it has now, whatever its time says)
+void remember_index(const MetaFile& file)
+{
+    const QFileInfo info(file.path);
+    const FileIndex out = index_from(file, info);
+    QMutexLocker lock(&file_index_mutex());
+    file_index_cache().insert(file.path, out);
+}
+
+/// Pegasus X: the game-directory files that list a game file, in the order
+/// Pegasus reads them. The first one owns the game (its title, genres,
+/// players...: the others only fill what it lacks), so an edit goes into
+/// each of them, or an edit saved in another file was lost on the next start.
+QStringList files_listing(const QString& wanted)
+{
+    QStringList out;
+    for (const QString& path : providers::gamedir::metafiles()) {
+        if (file_index(path).games.contains(wanted))
+            out.append(path);
+    }
+    return out;
+}
+
+// ...and the files read before the game directory (the Pegasus X folder's
+// metafiles folder): a game one of them lists keeps its values from there
+QStringList earlier_files_listing(const QString& wanted)
+{
+    QStringList out;
+    const QDir dir(paths::writableConfigDir() + QStringLiteral("/metafiles"));
+    if (!dir.exists())
+        return out;
+    for (const QFileInfo& info : dir.entryInfoList({ QStringLiteral("*.metadata.pegasus.txt"), QStringLiteral("*.metadata.txt"),
+                                                     QStringLiteral("metadata.pegasus.txt"), QStringLiteral("metadata.txt") },
+                                                   QDir::Files, QDir::Name)) {
+        if (file_index(info.absoluteFilePath()).games.contains(wanted))
+            out.append(info.absoluteFilePath());
+    }
+    return out;
+}
+
 QString edits_file_path(const QString& collection_name)
 {
     QString safe;
@@ -3641,13 +3734,8 @@ QString edits_file_path(const QString& collection_name)
     // Pegasus X: the collection's file in the game directory, where your
     // edits, scraped data and emulators are written (the one Pegasus reads)
     for (const QString& path : providers::gamedir::metafiles()) {
-        MetaFile file;
-        if (!file.load(path))
-            continue;
-        for (const MetaBlock& block : file.blocks) {
-            if (block.is_collection && block.name == collection_name)
-                return path;
-        }
+        if (file_index(path).collections.contains(collection_name))
+            return path;
     }
     // a collection without a file yet (eg. games Pegasus found by itself)
     return providers::gamedir::system_file(providers::gamedir::key_for(collection_name, QString()));
@@ -4222,6 +4310,72 @@ MetadataLocation metadata_location(const QString& collection_name, const QString
 }
 
 
+namespace {
+// a change to a game, in its block and in any other block of the same file
+// that lists it (the file isn't saved here)
+void apply_to_game_blocks(MetaFile& file, int block_index, const QString& wanted, const QVariantMap& changes, bool scraped)
+{
+    apply_changes(file, static_cast<size_t>(block_index), changes, QStringLiteral("title"), scraped, false);
+    for (size_t b = 0; b < file.blocks.size(); b++) {
+        if (static_cast<int>(b) == block_index || file.blocks[b].is_collection || !file.game_files(file.blocks[b]).contains(wanted))
+            continue;
+        apply_changes(file, b, changes, QStringLiteral("title"), scraped, false);
+    }
+}
+
+// the same changes in the other game-directory files that list these games
+// (each file read and written once; backed up first when `backup`). `done`:
+// the files changed. Returns the first error.
+QString save_in_other_files(const QString& saved_path, const std::vector<GameEdit>& edits, bool backup,
+                            const QString& reason, QStringList& done)
+{
+    // file -> the edits of its games
+    QStringList order;
+    QHash<QString, std::vector<std::pair<QString, const QVariantMap*>>> by_file;
+    for (const GameEdit& edit : edits) {
+        if (edit.changes.isEmpty())
+            continue;
+        const QString wanted = MetaFile::is_uri(edit.path) ? edit.path : ::clean_abs_path(QFileInfo(edit.path));
+        for (const QString& path : files_listing(wanted)) {
+            if (path == saved_path)
+                continue;
+            if (!by_file.contains(path))
+                order.append(path);
+            by_file[path].emplace_back(wanted, &edit.changes);
+        }
+    }
+    QString first_error;
+    for (const QString& path : order) {
+        MetaFile other;
+        if (!other.load(path))
+            continue;
+        int changed = 0;
+        for (const auto& entry : by_file.value(path)) {
+            for (size_t b = 0; b < other.blocks.size(); b++) {
+                if (!other.blocks[b].is_collection && other.game_files(other.blocks[b]).contains(entry.first)) {
+                    apply_changes(other, b, *entry.second, QStringLiteral("title"), true, false);
+                    changed++;
+                }
+            }
+        }
+        if (changed == 0)
+            continue;
+        if (backup)
+            providers::gamedir::backup(path, reason);
+        const QString error = other.save();
+        if (!error.isEmpty()) {
+            Log::warning(QStringLiteral("Metadata"), error);
+            if (first_error.isEmpty())
+                first_error = error;
+            continue;
+        }
+        remember_index(other);
+        done.append(path);
+    }
+    return first_error;
+}
+} // namespace
+
 QString save_game_metadata(const QString& collection_name, const QString& game_path,
                            const QString& game_title, const QVariantMap& changes, bool scraped)
 {
@@ -4241,10 +4395,26 @@ QString save_game_metadata(const QString& collection_name, const QString& game_p
     // a hand edit: a copy of the file first (the scraper backs up once a run)
     if (!scraped)
         providers::gamedir::backup(file.path, QStringLiteral("edit"));
-    const QString error = apply_changes(file, static_cast<size_t>(block_index), changes, QStringLiteral("title"), scraped);
-    if (error.isEmpty())
-        Log::info(QStringLiteral("Metadata"), LOGMSG("`%1` saved in `%2`").arg(game_title, file.path));
-    return error;
+    apply_to_game_blocks(file, block_index, wanted, changes, scraped);
+    const QString error = file.save();
+    if (!error.isEmpty())
+        return error;
+    remember_index(file);
+    Log::info(QStringLiteral("Metadata"), LOGMSG("`%1` saved in `%2`").arg(game_title, file.path));
+    // the game's entries in the other game-directory files: the same change
+    // (the file read first owns the game: whichever it is, it has the edit)
+    QStringList also;
+    GameEdit edit;
+    edit.path = game_path;
+    edit.title = game_title;
+    edit.changes = changes;
+    const QString more = save_in_other_files(file.path, { edit }, !scraped, QStringLiteral("edit"), also);
+    if (!also.isEmpty())
+        Log::info(QStringLiteral("Metadata"), LOGMSG("`%1` saved in its other entries too: %2").arg(game_title, also.join(QStringLiteral(", "))));
+    for (const QString& earlier : earlier_files_listing(wanted))
+        Log::warning(QStringLiteral("Metadata"), LOGMSG("`%1`: `%2` is read before the game directory and lists it too: its values there win")
+            .arg(game_title, earlier));
+    return more;
 }
 
 
@@ -4287,13 +4457,20 @@ QString save_games_metadata(const QString& collection_name, const std::vector<Ga
         const int block_index = override_game_block(file, coll_index, wanted, edit.title);
         if (block_index < 0)
             continue;
-        apply_changes(file, static_cast<size_t>(block_index), edit.changes, QStringLiteral("title"), true, false);
+        apply_to_game_blocks(file, block_index, wanted, edit.changes, true);
         written++;
     }
     const QString error = file.save();
-    if (error.isEmpty())
-        Log::info(QStringLiteral("Metadata"), LOGMSG("%1 games saved in `%2`").arg(written).arg(file.path));
-    return error;
+    if (!error.isEmpty())
+        return error;
+    remember_index(file);
+    Log::info(QStringLiteral("Metadata"), LOGMSG("%1 games saved in `%2`").arg(written).arg(file.path));
+    // their entries in the other game-directory files: the same changes
+    QStringList also;
+    const QString more = save_in_other_files(file.path, edits, backup, backup_reason, also);
+    if (!also.isEmpty())
+        Log::info(QStringLiteral("Metadata"), LOGMSG("Saved in their other entries too: %1").arg(also.join(QStringLiteral(", "))));
+    return more;
 }
 
 QString save_collection_metadata(const QString& collection_name, const QVariantMap& changes)
