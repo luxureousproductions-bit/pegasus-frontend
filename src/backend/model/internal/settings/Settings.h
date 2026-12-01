@@ -167,6 +167,10 @@ public:
     Q_INVOKABLE QString testScrapeTitle() const;
     /// the test environment: text written to PEGASUSX_TEST_DUMP (the art each game has)
     Q_INVOKABLE void testDump(const QString& text) const;
+    /// the test environment: edits to save as the metadata editor does
+    /// (PEGASUSX_TEST_EDITS), and each game's details (PEGASUSX_TEST_DETAILS + suffix)
+    Q_INVOKABLE QVariantList testEdits() const;
+    Q_INVOKABLE void testDetails(const QString& suffix, const QString& text) const;
 
     bool fullscreen() const { return AppSettings::general.fullscreen; }
     void setFullscreen(bool);

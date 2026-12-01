@@ -69,6 +69,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QUrlQuery>
@@ -203,6 +204,30 @@ void Settings::testDump(const QString& text) const
     if (path.isEmpty())
         return;
     QFile file(path);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+        file.write(text.toUtf8());
+}
+
+// the test environment: edits saved at the start as the metadata editor
+// saves them (PEGASUSX_TEST_EDITS: a JSON list of { title, coll, changes }),
+// and each game's details written down (PEGASUSX_TEST_DETAILS)
+QVariantList Settings::testEdits() const
+{
+    const QString path = qEnvironmentVariable("PEGASUSX_TEST_EDITS");
+    if (path.isEmpty())
+        return {};
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    return QJsonDocument::fromJson(file.readAll()).array().toVariantList();
+}
+
+void Settings::testDetails(const QString& suffix, const QString& text) const
+{
+    const QString path = qEnvironmentVariable("PEGASUSX_TEST_DETAILS");
+    if (path.isEmpty())
+        return;
+    QFile file(path + suffix);
     if (file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
         file.write(text.toUtf8());
 }

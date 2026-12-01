@@ -961,6 +961,36 @@ ls "$CFG/damaged" > "$R/files/meta-damaged.txt" 2>&1
 rm -rf "$CFG"
 mv "$T/cfg-before-meta" "$CFG"
 
+# -- 17b. The metadata editor's saves survive a restart -------------------------------------------
+# Edits saved at the start exactly as the editor's Save does (Settings.saveGameMetadata, with
+# the collection the editor would pass), then two restarts (a full read: the files changed;
+# then the cached library): each game's title, genres and players written down each time.
+# Chrono Trigger is in two systems (SNES and My SNES picks): edited from SNES.
+cp -a "$CFG" "$T/cfg-before-edit"
+SNES_NAME="$(grep -h '^collection:' "$CFG/gamedirectory/snes/metadata.pegasus.txt" | head -n 1 | sed 's/^collection: *//')"
+cat > "$T/edits.json" <<JSON
+[
+  { "title": "Chrono Trigger (my own file)", "coll": "$SNES_NAME",
+    "changes": { "title": "Chrono Trigger Edited", "genre": ["Role-playing", "Time travel"], "players": "3" } },
+  { "title": "Super Mario World", "coll": "$SNES_NAME", "file": "/storage/ROMs/snes/",
+    "changes": { "title": "Super Mario World Edited", "genre": ["Platform", "Edited genre"], "players": "4" } },
+  { "title": "The Legend of Zelda - A Link to the Past (USA)", "coll": "$SNES_NAME",
+    "changes": { "players": "2" } }
+]
+JSON
+cp "$T/edits.json" "$R/files/edit-edits.json"
+start 17b-edit "" 12 "PEGASUSX_TEST_EDITS=$T/edits.json" "PEGASUSX_TEST_DETAILS=$R/files/edit-details-1.txt"
+stop 17b-edit
+start 17b-edit-restart "" 12 "PEGASUSX_TEST_DETAILS=$R/files/edit-details-2.txt"
+stop 17b-edit-restart
+start 17b-edit-restart-cached "" 12 "PEGASUSX_TEST_DETAILS=$R/files/edit-details-3.txt"
+stop 17b-edit-restart-cached
+for f in snes my_snes_picks; do
+    cp "$CFG/gamedirectory/$f/metadata.pegasus.txt" "$R/files/edit-after_${f}.txt" 2>/dev/null
+done
+rm -rf "$CFG"
+mv "$T/cfg-before-edit" "$CFG"
+
 # -- 18. Settings > Gamepad layout's picture: every button's highlight, at the page's sizes -------
 # (no pad here, so the page shows no picture: GamepadPreview.qml alone, in qmlscene, with
 # gamepad_points.qml; each highlight's middle checked against where the button is)
@@ -1307,6 +1337,37 @@ print("%s: %d highlights at %d sizes, %d off their button or the picture out of 
       % ("OK" if bad == 0 else "FAILED", len(rows), len(set(r[1] for r in rows)), bad))
 PY
     echo "    (pictures: gamepad/gamepad-<screen width>-<button>.png)"
+    echo
+    echo "## The metadata editor's saves survive a restart (17b-edit*)"
+    strip_ansi "$R/logs/17b-edit.stdout" | grep -E "\[test\] edit" | sed 's/^qml: //; s/^/    /'
+    python3 - "$R" <<'PY' | sed 's/^/    /'
+import sys
+R = sys.argv[1]
+def read(name):
+    try:
+        return open("%s/files/%s" % (R, name), encoding="utf-8").read().splitlines()
+    except OSError:
+        return []
+def row(lines, title, path):
+    for l in lines:
+        parts = l.split(" | ")
+        if parts[0] == title and path in l:
+            return parts
+    return None
+want = [
+    ("Chrono Trigger Edited", "Chrono Trigger (USA).sfc", "Role-playing, Time travel", "3"),
+    ("Super Mario World Edited", "/storage/ROMs/snes/Super Mario World", "Platform, Edited genre", "4"),
+    ("The Legend of Zelda - A Link to the Past (USA)", "A Link to the Past (USA).sfc", None, "2"),
+]
+for name, when in [("edit-details-1.txt.after-save", "right after saving"), ("edit-details-2.txt", "after a restart"),
+                   ("edit-details-3.txt", "after a second restart (cached library)")]:
+    lines = read(name)
+    for title, path, genre, players in want:
+        r = row(lines, title, path)
+        ok = r is not None and (genre is None or r[1] == "genre: " + genre) and r[2] == "players: " + players
+        print(("OK: " if ok else "FAILED: ") + "%s, %s: %s" % (title, when, " | ".join(r) if r else "not there: " + "; ".join(
+            l for l in lines if path in l)))
+PY
     echo
     echo "## Library > Metadata (17-metadata*)"
     for n in 17-metadata 17-metadata-restart 17-metadata-recovery; do

@@ -3,6 +3,24 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-11-30
+
+### Test environment: do the metadata editor's saves survive a restart? (no fix yet)
+
+- **What:** a test-only hook (PEGASUSX_TEST_EDITS, PEGASUSX_TEST_DETAILS:
+  nothing happens without them) saves edits at the start exactly as the
+  metadata editor's Save does (Settings.saveGameMetadata, with the
+  collection the editor passes), and writes down every game's title, genres
+  and players; test-env section 17b edits three SNES games (title, genres,
+  players; Chrono Trigger is in two systems and is edited from SNES), then
+  restarts twice (a full read, then the cached library) and checks them.
+- **Why:** players never saving, and titles and genres sometimes going back
+  after a restart: this build shows where, before anything is changed.
+- **Not changed:** the app's behaviour, the theme, the server.
+- **Files:** src/frontend/main.qml, model/internal/settings/Settings.{h,cpp},
+  tests/testenv/run.sh, CHANGELOG.md.
+- **Commit:** "Test environment: metadata edits across restarts".
+
 ## 2026-11-27
 
 ### Scraper: placeholder art rejected (solid colour), and a cleanup for what's there

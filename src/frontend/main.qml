@@ -734,6 +734,41 @@ Window {
                         dump.push(lines.join("\n"));
                     }
                     Internal.settings.testDump(dump.join("\n"));
+                    // the test environment: each game's details, edits saved as the
+                    // metadata editor saves them, the details again (PEGASUSX_TEST_DETAILS)
+                    var details = function() {
+                        var out = [];
+                        for (var tg = 0; tg < api.allGames.count; tg++) {
+                            var t = api.allGames.get(tg);
+                            var colls = [];
+                            for (var tc = 0; t.collections && tc < t.collections.count; tc++)
+                                colls.push(t.collections.get(tc).name);
+                            out.push(t.title + " | genre: " + (t.genreList || []).join(", ") + " | players: " + t.players
+                                     + " | file: " + (t.files.count > 0 ? t.files.get(0).path : "") + " | in: " + colls.join(", "));
+                        }
+                        out.sort();
+                        return out.join("\n") + "\n";
+                    };
+                    Internal.settings.testDetails("", details());
+                    var testEdits = Internal.settings.testEdits();
+                    for (var te = 0; te < testEdits.length; te++) {
+                        var want = testEdits[te];
+                        var found = null;
+                        for (var tf = 0; tf < api.allGames.count && !found; tf++) {
+                            var cand = api.allGames.get(tf);
+                            if (cand.title === want.title && (!want.file || (cand.files.count > 0 && cand.files.get(0).path.indexOf(want.file) >= 0)))
+                                found = cand;
+                        }
+                        if (!found) {
+                            console.log("[test] edit: \"" + want.title + "\" not found");
+                            continue;
+                        }
+                        var newTitle = want.changes.title || found.title;
+                        var err = Internal.settings.saveGameMetadata(want.coll, found.files.get(0).path, newTitle, want.changes, found);
+                        console.log("[test] edit: \"" + want.title + "\" in " + want.coll + ": " + (err === "" ? "saved" : err));
+                    }
+                    if (testEdits.length > 0)
+                        Internal.settings.testDetails(".after-save", details());
                     // the test environment: one game scraped (PEGASUSX_TEST_SCRAPE=<title>)
                     var testTitle = Internal.settings.testScrapeTitle();
                     if (testTitle !== "" && Internal.settings.testLaunchBox()) {
