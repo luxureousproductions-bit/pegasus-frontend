@@ -59,6 +59,34 @@ public class MainActivity extends org.qtproject.qt5.android.bindings.QtActivity 
     public static Context context() {
         return m_self != null ? m_self.getApplicationContext() : null;
     }
+
+    // Pegasus X: Quit game (api.device.quitLastGame): asks Android to kill
+    // the background processes of the last game's app. Only a request:
+    // Android doesn't say whether it stopped. Android 14+ ignores it for
+    // other apps' packages, so it isn't asked there.
+    public static String killBackgroundApp(String pkg) {
+        try {
+            if (pkg == null || pkg.trim().isEmpty())
+                return "refused: no package";
+            final Context ctx = context();
+            if (ctx == null)
+                return "refused: no context";
+            if (pkg.equals(ctx.getPackageName()))
+                return "refused: Pegasus X's own package";
+            if (pkg.startsWith("com.android."))
+                return "refused: a com.android. package";
+            if (Build.VERSION.SDK_INT >= 34)
+                return "refused: Android 14 and newer ignore other apps' packages";
+            final ActivityManager am = (ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null)
+                return "refused: no ActivityManager";
+            am.killBackgroundProcesses(pkg);
+            return "requested";
+        }
+        catch (Exception e) {
+            return "error: " + e.toString();
+        }
+    }
     // Pegasus X: Pegasus X started again (RestartActivity), called as it quits
     public static void restartApp() {
         final Activity self = m_self;

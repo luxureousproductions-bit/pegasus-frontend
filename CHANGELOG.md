@@ -3,6 +3,47 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-01
+
+### Quit game: the last game's app closed from the theme (proof of concept)
+
+- **What:** two new members on `api.device`, for a theme's Guide:
+  `lastGameQuittable` (bool, NOTIFY `lastGameChanged`) and
+  `quitLastGame()` (returns a short status). `lastGameQuittable` is true
+  only on Android before 14 (SDK < 34), when the last game's session has
+  ended (Pegasus X in front again), its app's package is known (from its
+  `am start` command, as play sessions keep it), and it wasn't quit yet;
+  false on desktop. `quitLastGame()` returns the reason and does nothing
+  when it's false; otherwise it asks Android to kill that package's
+  background processes (`ActivityManager.killBackgroundProcesses`, new
+  `MainActivity.killBackgroundApp`, which refuses an empty package, Pegasus
+  X's own, a `com.android.` one and Android 14+), forgets the package (so
+  it's offered once a session) and returns the Java status ("requested").
+  It's told again on each session start and end and after a quit. One log
+  line each time: "Quit game: <package> (<path>): kill requested" (or the
+  refusal or error): Android gives no reliable way to tell the app
+  stopped, so nothing checks it. Manifest: `KILL_BACKGROUND_PROCESSES` (a
+  normal permission, no prompt).
+- **Why:** to close the emulator after a game from the theme's Guide, on
+  stock Android 13 (the Odin), without root or Shizuku.
+- **Know before using it:** unsaved progress in the game is lost (it's
+  killed, not asked to save). Android 14 and newer aren't supported (they
+  ignore other apps' packages). If Android kills Pegasus X while the game
+  runs, the package is forgotten (it isn't taken back from playing.json),
+  so Quit game isn't offered for that game.
+- **Not changed:** play time (offered only after the session ended, so the
+  time is recorded once, as now; quitting never ends, restarts or records a
+  session), game launches, Pegasus X's own screens and menus (no UI here),
+  `api.device.homePressed` (not in Pegasus X; the theme checks for it), the
+  XBSX theme, the 2291 restart change.
+- **Tests:** the Android build compiles it (both ABIs), the compile check
+  (Linux, Windows). Not tried on a device: the Odin checks are yours.
+- **Files:** src/app/platform/android/AndroidManifest.xml,
+  src/app/platform/android/src/org/pegasus_frontend/android/MainActivity.java,
+  src/backend/model/device/DeviceInfo.{h,cpp}, src/backend/Backend.cpp,
+  CHANGELOG.md.
+- **Commit:** "Quit game: api.device.quitLastGame (proof of concept)".
+
 ## 2026-11-30
 
 ### Android: after an update (or a restart), the home app comes back once

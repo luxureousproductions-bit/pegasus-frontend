@@ -443,6 +443,8 @@ void Backend::sessionStart()
         { QStringLiteral("statsPath"), file->hasUri() ? file->uri() : ::clean_abs_path(file->fileinfo()) },
     }).toJson(QJsonDocument::Compact));
     Log::info(LOGMSG("Play session: `%1` (%2) started").arg(m_session.path, m_session.package.isEmpty() ? QStringLiteral("?") : m_session.package));
+    // Quit game (api.device): not while the session is open
+    m_api_public->device().setLastGame(m_session.package, m_session.path, true);
     // the game's app never took over (a launch that failed quietly): the
     // session ends, so the controls come back
     const qint64 started = m_session.start_ms;
@@ -473,6 +475,9 @@ void Backend::sessionEnd(const QString& why)
     Log::info(LOGMSG("Play session: `%1` ended (%2): %3 s %4").arg(m_session.path, why).arg(seconds).arg(how));
     providers::playtime::PlaytimeStats::setNextDuration(seconds);
     m_launcher->onTeardownComplete();  // processFinished: the game is finished for everyone
+    // Quit game (api.device): offered now, for this session's app (the time
+    // is recorded above, once: quitting doesn't touch the session)
+    m_api_public->device().setLastGame(m_session.package, m_session.path, false);
 #else
     Q_UNUSED(why);
 #endif
