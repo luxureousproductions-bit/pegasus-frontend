@@ -40,11 +40,8 @@ public class UpdateReceiver extends BroadcastReceiver {
             return;
         marker.delete();
         try {
-            Intent open = new Intent(context, MainActivity.class);
-            open.setAction(Intent.ACTION_MAIN);
-            open.addCategory(Intent.CATEGORY_LAUNCHER);
-            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            context.startActivity(open);
+            // as the home app: the home screen (one instance), not a second copy
+            context.startActivity(RestartActivity.openAgainIntent(context));
         }
         catch (Exception e) {
             // Android didn't allow it (newer versions limit apps starting

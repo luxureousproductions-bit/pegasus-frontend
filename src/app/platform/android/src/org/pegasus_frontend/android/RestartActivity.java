@@ -18,7 +18,10 @@
 package org.pegasus_frontend.android;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.os.SystemClock;
 
@@ -33,6 +36,38 @@ import java.io.File;
 public class RestartActivity extends Activity {
     static final String EXTRA_PID = "pid";
 
+    // Pegasus X: is Pegasus X the default home app?
+    static boolean isDefaultHome(Context context) {
+        try {
+            final Intent home = new Intent(Intent.ACTION_MAIN);
+            home.addCategory(Intent.CATEGORY_HOME);
+            final ResolveInfo info = context.getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+            return info != null && info.activityInfo != null
+                && context.getPackageName().equals(info.activityInfo.packageName);
+        }
+        catch (Exception e) {
+            return false;
+        }
+    }
+
+    // Pegasus X: the intent that opens Pegasus X again (after an update, a
+    // restart). As the home app: the home screen, so the one home instance
+    // comes back (Android starts it again by itself too); a launcher intent
+    // would open a second one beside it, in a task of its own. Otherwise:
+    // as the app icon does.
+    static Intent openAgainIntent(Context context) {
+        final Intent open = new Intent(Intent.ACTION_MAIN);
+        if (isDefaultHome(context)) {
+            open.addCategory(Intent.CATEGORY_HOME);
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            return open;
+        }
+        open.setClass(context, MainActivity.class);
+        open.addCategory(Intent.CATEGORY_LAUNCHER);
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return open;
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -45,11 +80,7 @@ public class RestartActivity extends Activity {
                 android.os.Process.killProcess(pid);
         }
         try {
-            Intent open = new Intent(this, MainActivity.class);
-            open.setAction(Intent.ACTION_MAIN);
-            open.addCategory(Intent.CATEGORY_LAUNCHER);
-            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(open);
+            startActivity(openAgainIntent(this));
         }
         catch (Exception e) {
             // nothing else to try: Pegasus X is opened by hand

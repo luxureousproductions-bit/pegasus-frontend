@@ -5,6 +5,27 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-11-30
 
+### Android: after an update (or a restart), the home app comes back once
+
+- **Root cause:** after an update started from Pegasus X, UpdateReceiver
+  opened Pegasus X again with a launcher intent (as the app icon does) in a
+  new task. With Pegasus X as the home app, Android also starts it again by
+  itself as the home screen, in the home task: two copies, one as home and
+  one as an app. RestartActivity (Start over, the Pegasus X folder change)
+  opened it again the same way.
+- **Fix:** both now ask Android whether Pegasus X is the default home app.
+  If it is, they open the home screen (ACTION_MAIN + CATEGORY_HOME), which
+  brings back the one home instance (the one Android starts, or that one
+  started now); otherwise the app as before (its icon's intent, a fresh
+  task).
+- **Not changed:** when Pegasus X isn't the home app; the update check and
+  install; the theme, the server.
+- **Tests:** the Android build compiles it (both ABIs). Not tried on a
+  device: an update while Pegasus X is the home app needs your Odin.
+- **Files:** src/app/platform/android/src/org/pegasus_frontend/android/
+  {RestartActivity.java, UpdateReceiver.java}, CHANGELOG.md.
+- **Commit:** "Android: open the home screen again, not a second Pegasus X".
+
 ### Metadata editor: edits kept after a restart (titles, genres, players)
 
 - **Root cause:** a game listed in more than one system's game-directory
