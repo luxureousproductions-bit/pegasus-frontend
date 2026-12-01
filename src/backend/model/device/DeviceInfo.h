@@ -70,12 +70,6 @@ class DeviceInfo : public QObject {
     Q_PROPERTY(bool bluetoothConnected READ bluetoothConnected NOTIFY bluetoothChanged)  ///< anything connected
     /// [{ name, kind (audio, controller, keyboard, mouse, phone, computer, wearable, other), battery (0..100, -1: not told) }]
     Q_PROPERTY(QVariantList bluetoothDevices READ bluetoothDevices NOTIFY bluetoothChanged)
-    // Pegasus X: Quit game. True on Android before 14 when the last game's
-    // session has ended (Pegasus X in front again), its app's package is
-    // known and it wasn't quit yet; quitLastGame() asks Android to kill that
-    // app's background processes (a request: not confirmed). Unsaved
-    // progress in the game is lost.
-    Q_PROPERTY(bool lastGameQuittable READ lastGameQuittable NOTIFY lastGameChanged)
 
 public:
     explicit DeviceInfo(QObject* parent = nullptr);
@@ -127,12 +121,6 @@ public:
     bool bluetoothConnected() const { return !m_bt_devices.isEmpty(); }
     QVariantList bluetoothDevices() const { return m_bt_devices; }
 
-    bool lastGameQuittable() const;
-    /// the reason when lastGameQuittable is false; else the kill's status ("requested")
-    Q_INVOKABLE QString quitLastGame();
-    /// Backend: the last game's session (its app's package, its file; still open or ended)
-    void setLastGame(const QString& package, const QString& path, bool open);
-
 signals:
     void batteryStatusChanged();
     void batteryLifeChanged();
@@ -145,7 +133,6 @@ signals:
     void gamepadsChanged();
     void storageChanged();
     void bluetoothChanged();
-    void lastGameChanged();
 
 private slots:
     void poll_battery();
@@ -179,11 +166,6 @@ private:
     QVariantList m_storage;
     bool m_bt_on = false;
     QVariantList m_bt_devices;
-    QString m_last_package;   ///< the last game's app ("" none, or quit)
-    QString m_last_path;
-    bool m_last_open = false; ///< its session still open
-    /// why Quit game isn't offered ("" when it is)
-    QString quitRefusal() const;
 
     void poll_status();
     void tick_clock();

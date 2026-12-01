@@ -5,6 +5,25 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-12-01
 
+### Quit game removed (build 2292's proof of concept)
+
+- **What:** build 2292's Quit game is taken out again (commit 5e8e9a3
+  reverted): the `KILL_BACKGROUND_PROCESSES` permission in the manifest,
+  `MainActivity.killBackgroundApp()`, the two lines in `sessionStart()` /
+  `sessionEnd()` that told `api.device` about the last game, and
+  `api.device.lastGameQuittable` / `quitLastGame()` /
+  `lastGameChanged`. Those five files are as they were in 2291.
+- **Why:** the Quit game idea is dropped.
+- **Not changed:** the 2291 restart fix (after an update or a restart as
+  the home app, the home screen comes back once: `RestartActivity`,
+  `UpdateReceiver`) stays, tested on the Odin. 2292's changelog entry and
+  ledger line stay as history. Play sessions are as before 2292.
+- **Files:** src/app/platform/android/AndroidManifest.xml,
+  src/app/platform/android/src/org/pegasus_frontend/android/MainActivity.java,
+  src/backend/Backend.cpp, src/backend/model/device/DeviceInfo.{h,cpp},
+  CHANGELOG.md.
+- **Commit:** "Remove Quit game (revert 5e8e9a3)".
+
 ### Quit game: the last game's app closed from the theme (proof of concept)
 
 - **What:** two new members on `api.device`, for a theme's Guide:

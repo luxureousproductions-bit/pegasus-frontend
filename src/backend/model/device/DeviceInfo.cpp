@@ -33,10 +33,8 @@
 #include <QLocale>
 #include <QStorageInfo>
 #include <QSysInfo>
-#include "Log.h"
 #ifdef Q_OS_ANDROID
 #include "platform/AndroidHelpers.h"
-#include <QtAndroidExtras/QAndroidJniEnvironment>
 #include <QtAndroidExtras/QAndroidJniObject>
 #include <QtAndroidExtras/QtAndroid>
 #endif
@@ -338,69 +336,4 @@ void DeviceInfo::poll_battery()
     if (value_changed)
         emit batteryLifeChanged();
 }
-// -- Pegasus X: Quit game ------------------------------------------------------------------
-
-QString DeviceInfo::quitRefusal() const
-{
-#ifdef Q_OS_ANDROID
-    if (QtAndroid::androidSdkVersion() >= 34)
-        return QStringLiteral("Android 14 and newer don't allow it");
-    if (m_last_package.isEmpty())
-        return QStringLiteral("no game's app to quit (none launched since Pegasus X started, its app unknown, or quit already)");
-    if (m_last_open)
-        return QStringLiteral("the game's session is still open");
-    return QString();
-#else
-    return QStringLiteral("only on Android");
-#endif
-}
-
-bool DeviceInfo::lastGameQuittable() const
-{
-    return quitRefusal().isEmpty();
-}
-
-void DeviceInfo::setLastGame(const QString& package, const QString& path, bool open)
-{
-    m_last_package = package;
-    m_last_path = path;
-    m_last_open = open;
-    // (told on every session start and end)
-    emit lastGameChanged();
-}
-
-QString DeviceInfo::quitLastGame()
-{
-    const QString refusal = quitRefusal();
-    if (!refusal.isEmpty())
-        return refusal;
-#ifdef Q_OS_ANDROID
-    const QString package = m_last_package;
-    const QString path = m_last_path;
-    QString status;
-    {
-        QAndroidJniEnvironment env;
-        const QAndroidJniObject answer = QAndroidJniObject::callStaticObjectMethod(
-            "org/pegasus_frontend/android/MainActivity", "killBackgroundApp", "(Ljava/lang/String;)Ljava/lang/String;",
-            QAndroidJniObject::fromString(package).object<jstring>());
-        if (env->ExceptionCheck()) {
-            env->ExceptionClear();
-            status = QStringLiteral("error: the Java call failed");
-        }
-        else {
-            status = answer.isValid() ? answer.toString() : QStringLiteral("error: no answer");
-        }
-    }
-    // offered once a session: the package forgotten
-    m_last_package.clear();
-    emit lastGameChanged();
-    // (Android doesn't say whether the app stopped: only that it was asked)
-    Log::info(LOGMSG("Quit game: %1 (%2): %3").arg(package, path,
-        status == QLatin1String("requested") ? QStringLiteral("kill requested") : status));
-    return status;
-#else
-    return QStringLiteral("only on Android");
-#endif
-}
-
 } // namespace model
