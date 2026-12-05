@@ -3,6 +3,61 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-04
+
+### App Importer in Settings, Data sources gone, tidier prompts
+
+- **What:**
+  - **App Importer** (the Android apps picker) has its own row in
+    Settings, between Library... and Scraper... (on Android, or with the
+    test environment's apps). Its screen now has a **Done** button under
+    the list with the Start picture on it (Down past the last row reaches
+    it, Up goes back, Start presses it from anywhere, a tap does too), a
+    clearer note ("Tick the apps you want... then choose Done below") and a
+    header for where it was opened from (Settings / Library / Setup >
+    App Importer). B still leaves. From Settings, leaving reads the
+    library again when something changed; Library and setup keep reading
+    it as before. Library's row and setup's row are named App Importer...
+  - **Data sources** (Settings > Advanced) is removed, with its screen
+    (ProviderEditor.qml). The Android apps source is always on: a saved
+    `providers.androidapps.enabled: false` from an older build is read as
+    on (one log line). The other sources keep how they're set.
+  - **Prompt bars** (Settings' round prompts): no LB / RB / LT / RT
+    prompts on any screen (the buttons still work), and every prompt's
+    words start with a capital ("A Select · B Back"). Done in the shared
+    bar (RoundPromptBar), and the LB / RB / LT / RT parts taken out of
+    each screen's prompt text too.
+  - **Scraper:** no ◂ ▸ prompt and no "Start run the scraper" prompt; the
+    Start button has the Start picture in it. A highlighted row you change
+    with left / right (Scrape from...) has two small drawn arrows either
+    side of its value instead of the ◂ ▸ characters, which showed as boxes
+    on the device.
+  - **Theme downloader:** A updates a theme that has an update on every
+    tab (Links too), not only on Updates; Y then uses the theme as it is
+    (when it isn't the one in use); without an update Y downloads it again,
+    as before. The prompts say so.
+- **Why:** App Importer was hard to find and it wasn't clear how to leave
+  it (only B). The ◂ ▸ boxes came from the font having no such glyphs (the
+  prompt bar already drew the d-pad for the same reason). The LB / RB / LT
+  / RT and d-pad prompts were noise. Data sources only mattered for
+  turning Android apps off, which App Importer now covers.
+- **Not changed:** what's imported: a new install (or Start over) still
+  starts with no app picked, so nothing is imported until you pick; a
+  library from an older build still keeps the apps it has as picked. The
+  LB / RB / LT / RT keys and the d-pad do what they did. The XBSX theme
+  and PromptBar (plain messages) are untouched. The other data sources'
+  settings.
+- **Tests:** test environment: new shots 14-picker-done,
+  14-picker-done-up (Done reached and left) and 14-settings-app-importer.
+- **Files:** src/frontend/menu/settings/{AndroidAppPicker, SettingsMain,
+  SettingsScreen, SettingsAdvanced, ScraperScreen, ThemeDownloader,
+  BackupResetScreen, MetadataScreen, MetadataEditor, GameDirectory,
+  FirstRunWizard}.qml, src/frontend/menu/settings/common/RoundPromptBar.qml,
+  src/frontend/menu/settings/ProviderEditor.qml (removed),
+  src/frontend/frontend.qrc, src/backend/parsers/SettingsFile.cpp,
+  tests/testenv/run.sh, CHANGELOG.md.
+- **Commit:** "App Importer in Settings, remove Data sources, tidier prompts".
+
 ## 2026-12-01
 
 ### Quit game removed (build 2292's proof of concept)

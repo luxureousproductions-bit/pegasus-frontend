@@ -38,7 +38,7 @@ FocusScope {
     signal openScraper
     signal openRetroAchievements
     signal openAndroidSafSettings
-    signal openProviderSettings
+    signal openAppImporter
     signal reloadRequested
     signal openAdvanced
 
@@ -93,6 +93,16 @@ FocusScope {
             buttonAction: root.openMetadataEditor
             section: "games"
             enabled: Internal.settings.esdeImportSupported
+        },
+        // Pegasus X: the Android apps in your library (on Android, or the test
+        // environment's apps)
+        SettingsEntry {
+            label: QT_TR_NOOP("App Importer...")
+            desc: QT_TR_NOOP("Pick the Android apps that go into your library, and the section each goes into: Application, Emulator or Games.")
+            type: SettingsEntry.Type.Button
+            buttonAction: root.openAppImporter
+            section: "games"
+            enabled: Qt.platform.os === "android" || Internal.settings.androidAppChoices().length > 0
         },
         SettingsEntry {
             label: QT_TR_NOOP("Scraper...")
@@ -179,11 +189,11 @@ FocusScope {
             section: "pegasusx"
             enabled: Qt.platform.os === "android"
         },
-        // Pegasus X: everything else (the folder, scanning, data sources,
+        // Pegasus X: everything else (the folder, scanning,
         // gamepad layout, mouse, fullscreen) is on the Advanced page
         SettingsEntry {
             label: QT_TR_NOOP("Advanced...")
-            desc: QT_TR_NOOP("Pegasus X folder, Android directories, scanning, missing games, data sources and fullscreen.")
+            desc: QT_TR_NOOP("Pegasus X folder, Android directories, scanning, missing games and fullscreen.")
             type: SettingsEntry.Type.Button
             buttonAction: root.openAdvanced
             section: "advanced"

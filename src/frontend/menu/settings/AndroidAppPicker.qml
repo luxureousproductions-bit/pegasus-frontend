@@ -18,13 +18,16 @@ import "common"
 import QtQuick 2.6
 
 
-// Pegasus X: Android apps to import (Settings > Library: the Android
-// collection, and Options; first-time setup). Every installed app that can be
+// Pegasus X: App Importer, the Android apps to import (Settings > App
+// Importer; Settings > Library: the Android collection, and Options;
+// first-time setup). Every installed app that can be
 // opened, with its icon and name, ticked if it's imported, and the section it
 // goes into: Application, Emulator or Games. Only the ticked apps are in the
 // library. Search apps... narrows the list; Select all and Deselect all act on
-// the apps shown. Each change is saved at once; the library takes it when
-// it's read again (leaving Library, or the next step of setup).
+// the apps shown. Each change is saved at once; Done (under the list: Down
+// from the last row, or Start from anywhere, or a tap) or B leaves. The
+// library takes it when it's read again: when you leave (from Settings), on
+// leaving Library, or at the next step of setup.
 FocusScope {
     id: root
 
@@ -33,6 +36,8 @@ FocusScope {
     anchors.fill: parent
 
     property bool startOnLoad: true   // opened on its own (setup); Library calls start()
+    property string title: qsTr("Settings > App Importer") + api.tr
+    property bool reloadOnClose: true // from Settings: the library is read again when you leave
     property var apps: []             // [{ package, label, kind, selected }], A to Z
     property var shown: []            // ...the ones the search leaves (indexes into apps)
     property string query: ""         // Search apps...: part of a name or package
@@ -156,7 +161,7 @@ FocusScope {
                            + (narrowed ? qsTr(" · %1 shown").arg(shown.length) + api.tr : "") });
         out.push({ "kind": "info", "value": "",
                    "text": message !== "" ? message
-                         : qsTr("Only the ticked apps are in your library, each in its section. Saved at once.") + api.tr });
+                         : qsTr("Tick the apps you want in your library with A, then choose Done below. Every change is saved as you make it.") + api.tr });
         if (apps.length > 0) {
             out.push({ "kind": "search", "text": qsTr("Search apps...") + api.tr,
                        "value": narrowed ? "“" + query + "”" : "" });
@@ -199,8 +204,18 @@ FocusScope {
             // first the search goes, then the screen
             query = "";
             applyView();
+            list.focus = true;
             select("search");
             return;
+        }
+        finish();
+    }
+    // Done (and B): everything is saved already; from Settings the library is
+    // read again if anything changed
+    function finish() {
+        if (changed && reloadOnClose) {
+            console.log("App Importer: done, the library is read again");
+            Internal.settings.reloadLibrary();
         }
         root.close();
     }
@@ -211,6 +226,11 @@ FocusScope {
         if (api.keys.isCancel(event)) {
             event.accepted = true;
             back();
+        }
+        else if (event.key === 1048587 || event.key === Qt.Key_F5) {
+            // Start: Done, from anywhere (its picture is on the Done button)
+            event.accepted = true;
+            finish();
         }
     }
 
@@ -226,7 +246,7 @@ FocusScope {
 
     ScreenHeader {
         id: header
-        text: qsTr("Library > Android apps to import") + api.tr
+        text: root.title
         z: 2
     }
 
@@ -234,7 +254,7 @@ FocusScope {
         id: list
 
         anchors.top: header.bottom
-        anchors.bottom: prompts.top
+        anchors.bottom: doneBar.top
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width * 0.7
         clip: true
@@ -285,6 +305,8 @@ FocusScope {
                 i++;
             if (i < count)
                 currentIndex = i;
+            else
+                doneButton.focus = true;  // past the last row: Done
         }
         Keys.onPressed: {
             if (api.keys.isPrevPage(event)) { event.accepted = true; jumpBy(-10); return; }
@@ -408,20 +430,84 @@ FocusScope {
         }
     }
 
+    // Done: under the list, always there. Down from the last row comes here
+    // (Up goes back), Start presses it from anywhere, a tap does too
+    Item {
+        id: doneBar
+        anchors.bottom: prompts.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: vpx(80)
+
+        Rectangle {
+            anchors.top: parent.top
+            width: parent.width
+            height: vpx(1)
+            color: "#3a3f42"
+        }
+        FocusScope {
+            id: doneButton
+            anchors.centerIn: parent
+            width: Math.min(parent.width * 0.5, vpx(420))
+            height: vpx(50)
+            Keys.onUpPressed: list.focus = true
+            Keys.onPressed: {
+                if (api.keys.isAccept(event) && !event.isAutoRepeat) {
+                    event.accepted = true;
+                    root.finish();
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: doneButton.activeFocus ? "#3c4" : "#666"
+                Row {
+                    anchors.centerIn: parent
+                    spacing: vpx(12)
+                    Image {
+                        visible: status === Image.Ready
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: vpx(30)
+                        height: vpx(30)
+                        source: "qrc:/frontend/assets/gamepad/x360/start.png"
+                        sourceSize.width: vpx(60)
+                        sourceSize.height: vpx(60)
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: true
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: {
+                            var n = root.pickedCount();
+                            return (n === 0 ? qsTr("Done · no apps") : n === 1 ? qsTr("Done · 1 app") : qsTr("Done · %1 apps").arg(n)) + api.tr;
+                        }
+                        color: "#eee"
+                        font.family: globalFonts.sans
+                        font.pixelSize: vpx(21)
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.finish()
+                }
+            }
+        }
+    }
+
     // the button prompts: Settings' round prompts (A, B, X: the gamepad layout
-    // menu's pictures; LB / RB bumpers, LT / RT triggers), the keys as the list
-    // above reads them: LB / RB 10 rows up / down, LT top, RT bottom
+    // menu's pictures); Done has Start's picture on it
     RoundPromptBar {
         id: prompts
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        items: [
-            { "keys": ["A"], "text": qsTr("tick / untick") + api.tr },
-            { "keys": ["X"], "text": qsTr("change section") + api.tr },
-            { "keys": ["LB", "RB"], "text": qsTr("10 rows") + api.tr },
-            { "keys": ["LT", "RT"], "text": qsTr("top / bottom") + api.tr },
-            { "keys": ["B"], "text": qsTr("back") + api.tr },
+        items: doneButton.activeFocus ? [
+            { "keys": ["A"], "text": qsTr("Done") + api.tr },
+            { "keys": ["B"], "text": qsTr("Back") + api.tr },
+        ] : [
+            { "keys": ["A"], "text": qsTr("Tick / untick") + api.tr },
+            { "keys": ["X"], "text": qsTr("Change section") + api.tr },
+            { "keys": ["B"], "text": qsTr("Back") + api.tr },
         ]
     }
 

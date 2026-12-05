@@ -86,12 +86,32 @@ Rectangle {
         }
         return { "items": out, "plain": !found };
     }
-    readonly property var shown: text !== "" ? parsed.items : items
+    // what's shown: no shoulder or trigger prompts (LB RB LT RT: the buttons
+    // still work, only their prompts are left out), and each prompt's words
+    // with a capital letter ("A Select", "B Previous step")
+    readonly property var hiddenKeys: ["LB", "RB", "LT", "RT"]
+    function tidy(list) {
+        var out = [];
+        for (var i = 0; i < (list || []).length; i++) {
+            var it = list[i];
+            var keys = it.keys || [];
+            var hidden = keys.length > 0;
+            for (var k = 0; k < keys.length; k++)
+                if (hiddenKeys.indexOf(keys[k]) < 0)
+                    hidden = false;
+            if (hidden)
+                continue;
+            var words = String(it.text || "");
+            out.push({ "keys": keys, "text": words.charAt(0).toUpperCase() + words.substring(1) });
+        }
+        return out;
+    }
+    readonly property var shown: tidy(text !== "" ? parsed.items : items)
     readonly property bool plainText: text !== "" && parsed.plain
 
     width: parent ? parent.width : implicitWidth
     height: plainText ? plainLabel.implicitHeight + vpx(26) : vpx(17) * 1.2 + vpx(26)
-    visible: text !== "" || items.length > 0 || message !== ""
+    visible: plainText || shown.length > 0 || message !== ""
     color: plainText ? "transparent" : "#1a1d1f"
 
     Rectangle {

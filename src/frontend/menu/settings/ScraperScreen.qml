@@ -1037,12 +1037,31 @@ FocusScope {
                 width: Math.min(parent.width * 0.5, vpx(380))
                 height: vpx(50)
                 color: parent.highlighted ? (row.kind === "stop" ? "#f43" : "#3c4") : "#666"
-                Text {
+                // Start: the Start button's picture in it (the button that runs the
+                // scraper from anywhere on this page)
+                Row {
                     anchors.centerIn: parent
-                    text: row.text
-                    color: "#eee"
-                    font.family: globalFonts.sans
-                    font.pixelSize: vpx(21)
+                    spacing: vpx(12)
+                    Image {
+                        id: startIcon
+                        visible: row.kind === "start" && status === Image.Ready
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: vpx(30)
+                        height: vpx(30)
+                        source: row.kind === "start" ? "qrc:/frontend/assets/gamepad/x360/start.png" : ""
+                        sourceSize.width: vpx(60)
+                        sourceSize.height: vpx(60)
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: true
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: row.text
+                        color: "#eee"
+                        font.family: globalFonts.sans
+                        font.pixelSize: vpx(21)
+                    }
                 }
             }
             Rectangle {
@@ -1067,11 +1086,32 @@ FocusScope {
                 wrapMode: parent.isInfo && !row.value ? Text.WordWrap : Text.NoWrap
                 elide: parent.isInfo && !row.value ? Text.ElideNone : Text.ElideRight
             }
+            // a row ◂ ▸ change, highlighted: arrows drawn either side of its value
+            // (not the ◂ ▸ characters: a font without them shows boxes)
+            readonly property bool arrows: steps && highlighted && !isSection && !isStart && !isMix
+            Item {
+                visible: parent.arrows
+                width: vpx(9)
+                height: vpx(16)
+                clip: true
+                anchors.verticalCenter: parent.verticalCenter
+                x: valueLabel.x + valueLabel.width - valueLabel.contentWidth - vpx(14) - width
+                Rectangle { width: vpx(12); height: vpx(12); rotation: 45; x: vpx(3); y: vpx(2); color: "#c0c0c0" }
+            }
+            Item {
+                visible: parent.arrows
+                width: vpx(9)
+                height: vpx(16)
+                clip: true
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                anchors.rightMargin: vpx(30)
+                Rectangle { width: vpx(12); height: vpx(12); rotation: 45; x: -vpx(6); y: vpx(2); color: "#c0c0c0" }
+            }
             Text {
+                id: valueLabel
                 visible: !parent.isSection && !parent.isStart && !parent.isMix
-                text: (parent.steps && parent.highlighted ? "◂  " : "") + root.valueText(row)
-                      + (parent.steps && parent.highlighted ? "  ▸" : "")
-                      + (row.kind === "page" ? "   ›" : "")
+                text: root.valueText(row) + (row.kind === "page" ? "   ›" : "")
                 color: row.kind === "info" && row.ok !== undefined ? (row.ok ? "#9d9" : "#e8b06a")
                      : row.muted ? "#888"
                      : row.kind === "system" && row.check ? "#5cc" : "#c0c0c0"
@@ -1080,7 +1120,7 @@ FocusScope {
                 anchors.left: rowLabel.right
                 anchors.leftMargin: vpx(16)
                 anchors.right: parent.right
-                anchors.rightMargin: vpx(30)
+                anchors.rightMargin: parent.arrows ? vpx(30 + 9 + 14) : vpx(30)
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideLeft
@@ -1101,13 +1141,12 @@ FocusScope {
 
     RoundPromptBar {
         id: messageBar
-        // (◂ ▸ only where a page has rows they change: choices, switches, numbers)
+        // (no d-pad prompts here: the arrows on a highlighted row show it changes;
+        // Start is on the Start button itself)
         text: root.message !== "" ? root.message
-            : root.page === "main" ? qsTr("A select · ◂ ▸ change · Start run the scraper · B back") + api.tr
-            : root.page === "systems" ? qsTr("A pick a system · LT / RT top / bottom · B back") + api.tr
-            : root.page === "android" ? qsTr("A select · LT / RT top / bottom · B back") + api.tr
-            : root.page === "log" || root.page === "running" ? qsTr("B back") + api.tr
-            : qsTr("A select · ◂ ▸ change · B back") + api.tr
+            : root.page === "systems" ? qsTr("A Pick a system · B Back") + api.tr
+            : root.page === "log" || root.page === "running" ? qsTr("B Back") + api.tr
+            : qsTr("A Select · B Back") + api.tr
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right

@@ -73,7 +73,7 @@ FocusScope {
         onOpenScraper: root.openScreen("ScraperSection.qml")
         onOpenRetroAchievements: root.openScreen("RetroAchievementsScreen.qml")
         onOpenAndroidSafSettings: root.openModal("AndroidSafEditor.qml")
-        onOpenProviderSettings: root.openModal("ProviderEditor.qml")
+        onOpenAppImporter: root.openScreen("AndroidAppPicker.qml")
         onReloadRequested: Internal.settings.reloadAllGames()
         onOpenAdvanced: root.openScreen("SettingsAdvanced.qml")
     }
@@ -140,7 +140,6 @@ FocusScope {
         // the screen under it hidden.)
         function onOpenRootFolder() { root.openedAt = Date.now(); modal.source = ""; modal.source = "RootFolderSetup.qml"; modal.focus = true; }
         function onOpenAndroidSafSettings() { root.openedAt = Date.now(); modal.source = ""; modal.source = "AndroidSafEditor.qml"; modal.focus = true; }
-        function onOpenProviderSettings() { root.openedAt = Date.now(); modal.source = ""; modal.source = "ProviderEditor.qml"; modal.focus = true; }
         function onOpenGamepadSettings() { root.openedAt = Date.now(); root.subCovered = true; modal.source = ""; modal.source = "GamepadEditor.qml"; modal.focus = true; }
         // Library: a game's "Scraper options..." opens the Scraper on top
         // (Back returns to the game)

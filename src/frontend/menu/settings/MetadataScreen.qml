@@ -920,9 +920,9 @@ FocusScope {
         anchors.left: parent.left
         anchors.right: parent.right
         visible: !typeDialog.visible && !mergeDialog.visible && !undoDialog.visible
-        text: (root.page === "values" ? qsTr("A open · LB / RB tabs · LT / RT top / bottom · B back")
-             : root.page === "merge" ? qsTr("A tick / choose · LB / RB 10 rows · LT / RT top / bottom · B back")
-             : qsTr("A choose · LB / RB 10 rows · LT / RT top / bottom · B back")) + api.tr
+        text: (root.page === "values" ? qsTr("A open · B back")
+             : root.page === "merge" ? qsTr("A tick / choose · B back")
+             : qsTr("A choose · B back")) + api.tr
     }
 
     // Merge: asked once more (Cancel first)

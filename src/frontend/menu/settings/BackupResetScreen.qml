@@ -495,8 +495,6 @@ FocusScope {
         visible: !filePicker.visible
         items: [
             { "keys": ["A"], "text": qsTr("choose") + api.tr },
-            { "keys": ["LB", "RB"], "text": qsTr("10 rows") + api.tr },
-            { "keys": ["LT", "RT"], "text": qsTr("top / bottom") + api.tr },
             { "keys": ["B"], "text": (root.busy ? qsTr("Stop first") : qsTr("back")) + api.tr },
         ]
     }

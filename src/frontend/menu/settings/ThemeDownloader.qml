@@ -147,12 +147,20 @@ FocusScope {
         if (picked.kind === "token") { tokenDialog.openFor(); return; }
         if (picked.kind === "refresh") { message = ""; store.refresh(true); return; }
         if (!entry.installed) installIt(entry);
-        else if (entry.update && tab === "updates") installIt(entry);  // the Updates tab: A installs it
+        else if (entry.update) installIt(entry);  // an update (any tab, Links too): A installs it
         else if (entry.current) message = qsTr("It's the theme in use.") + api.tr;
         else useIt(entry);
     }
+    // Y: with an update A takes it, so Y uses the theme as it is; else Y
+    // downloads it again
     function update() {
-        if (entry && entry.installed)
+        if (!entry || !entry.installed)
+            return;
+        if (entry.update) {
+            if (!entry.current)
+                useIt(entry);
+        }
+        else
             installIt(entry);
     }
     function removeIt() {
@@ -564,17 +572,18 @@ FocusScope {
                 parts.push(qsTr("A select") + api.tr);
             else if (!e.installed)
                 parts.push(qsTr("A install") + api.tr);
-            else if (e.update && root.tab === "updates")
+            else if (e.update)
                 parts.push(qsTr("A update") + api.tr);
             else if (!e.current)
                 parts.push(qsTr("A use it") + api.tr);
-            if (e && e.installed && !(e.update && root.tab === "updates"))
-                parts.push((e.update ? qsTr("Y update") : qsTr("Y download again")) + api.tr);
+            if (e && e.installed && e.update && !e.current)
+                parts.push(qsTr("Y use it") + api.tr);
+            else if (e && e.installed && !e.update)
+                parts.push(qsTr("Y download again") + api.tr);
             if (e && (e.installed || e.custom))
                 parts.push((e.installed ? qsTr("X remove") : qsTr("X take off my links")) + api.tr);
             if (e && root.pictures.length > 1)
                 parts.push(qsTr("◂ ▸ pictures") + api.tr);
-            parts.push(qsTr("LB / RB filter") + api.tr);
             parts.push(qsTr("B back") + api.tr);
             return parts.join("  ·  ");
         }

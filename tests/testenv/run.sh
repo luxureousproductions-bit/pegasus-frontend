@@ -654,7 +654,17 @@ keys Up Return
 shot 14-picker-select-shown
 keys Escape
 shot 14-picker-cleared
+# Done: Down past the last app reaches it (A Done · B Back), Up goes back to the list
+keys Page_Down Down
+shot 14-picker-done
+keys Up
+shot 14-picker-done-up
 stop 14-apps-picker
+# Settings: App Importer... between Library... and Scraper...
+start 14-apps-settings "menu/settings/SettingsScreen.qml" 6 "PEGASUSX_TEST_APPS=$APPS"
+keys Down Down
+shot 14-settings-app-importer
+stop 14-apps-settings
 cp "$CFG/pegasusx-android-apps.json" "$R/files/apps-after-picker.json" 2>/dev/null
 cp "$CFG/pegasusx-android-kinds.json" "$R/files/android-kinds-after-picker.json" 2>/dev/null
 # the library as read now: Drift Racer only (Notes not picked, Retro Emu hidden; Camera has

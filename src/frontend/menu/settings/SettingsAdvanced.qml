@@ -25,7 +25,8 @@ import Qt.labs.qmlmodels 1.0
 // same look (the same row kinds as SettingsMain), and doing what they did
 // there: the same settings, the same screens. "Missing games" is one choice
 // over the two settings it was before (verifyFiles and showMissingGames,
-// nothing new saved); Data sources has a shorter name. (Reload all games,
+// nothing new saved). Data sources is gone: Android apps is always on, App
+// Importer picks the apps; the other sources keep how they're set. (Reload all games,
 // Gamepad layout and Mouse support are on the main list again.)
 FocusScope {
     id: root
@@ -33,7 +34,6 @@ FocusScope {
     signal close
     signal openRootFolder
     signal openAndroidSafSettings
-    signal openProviderSettings
 
     width: parent.width
     height: parent.height
@@ -117,12 +117,6 @@ FocusScope {
             section: "advanced"
             selectBox: missingBox
             selectValue: missingModel.get(root.missingIndex).name
-        },
-        SettingsEntry {
-            label: QT_TR_NOOP("Data sources...")
-            type: SettingsEntry.Type.Button
-            section: "advanced"
-            buttonAction: root.openProviderSettings
         },
         SettingsEntry {
             label: QT_TR_NOOP("Fullscreen mode")

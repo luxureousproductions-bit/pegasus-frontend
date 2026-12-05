@@ -161,7 +161,7 @@ FocusScope {
                 // Android apps to import (a new install: none until you pick)
                 if (Qt.platform.os === "android" || Internal.settings.androidAppChoices().length > 0) {
                     var picked = Internal.settings.androidAppSelection().length;
-                    two.push({ "act": "apps", "text": qsTr("Android apps to import...") + api.tr,
+                    two.push({ "act": "apps", "text": qsTr("App Importer...") + api.tr,
                                "value": (picked === 0 ? (Internal.settings.androidAppSelectionKnown() ? qsTr("none yet") : qsTr("every app"))
                                          : picked === 1 ? qsTr("1 app") : qsTr("%1 apps").arg(picked)) + api.tr });
                 }
@@ -210,7 +210,7 @@ FocusScope {
                 openSub("GameDirectory.qml", { "addOnly": true, "folderFirst": true });
                 break;
             case "apps":
-                openSub("AndroidAppPicker.qml", {});
+                openSub("AndroidAppPicker.qml", { "title": qsTr("Setup > App Importer") + api.tr, "reloadOnClose": false });
                 break;
             case "import":
                 openSub("EsdeImport.qml", {});

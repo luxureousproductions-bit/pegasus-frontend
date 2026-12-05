@@ -224,6 +224,13 @@ void LoadContext::handle_provider_attrib(const size_t lineno, const QString& key
 
         bool success = false;
         bool enabled = utils::as_bool(val, success);
+        // Pegasus X: there's no Data sources screen any more; Android apps
+        // is always on (Settings > App Importer picks which apps), even when
+        // an older build's settings turned it off. The others keep theirs.
+        if (success && !enabled && provider_name == QLatin1String("androidapps")) {
+            Log::info(LOGMSG("Settings: the Android apps source is always on now (App Importer picks the apps)"));
+            enabled = true;
+        }
         if (success)
             (*provider_it)->setEnabled(enabled);
         else
