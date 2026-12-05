@@ -19,12 +19,14 @@ import "common"
 import QtQuick 2.6
 
 
-// Pegasus X: the first start, in four steps: where to keep things, your game
-// folders, import gamelist, complete my library. Each step opens the screen
+// Pegasus X: the first start, in five steps: where to keep things, your game
+// folders, import gamelist, log ins (RetroAchievements and the scraper's
+// ScreenScraper account, the login fields only), complete my library. Each
+// step opens the screen
 // Settings has for it; B goes back a step. Where it is is kept in the app's
 // own storage (Settings.wizardStep, SetupState.h), so a folder picked in step 1
 // (Pegasus X starts again) goes on from step 2. No theme is loaded while it's
-// open (main.qml); the library is read here, for step 4, and when it ends.
+// open (main.qml); the library is read here, for step 5, and when it ends.
 // Finished or skipped, it never opens again by itself (Settings.finishSetup):
 // only Run setup again or Start over bring it back.
 FocusScope {
@@ -34,7 +36,7 @@ FocusScope {
 
     property int step: 1
     property int tick: 0   // bumped when a step's screen closes, so the texts read again
-    property bool libraryChanged: false   // game folders or an import: read again before step 4
+    property bool libraryChanged: false   // game folders or an import: read again before step 5
     property bool appsPicked: false       // Android apps to import: read again by the end of setup too
     property bool readOnce: false         // the library read by setup this session
     // Pegasus data already in the Pegasus X folder (after Android's Clear data,
@@ -56,9 +58,9 @@ FocusScope {
         Internal.settings.setWizardStep(n);
         list.currentIndex = 0;
         list.focus = true;
-        if (n === 4 && (libraryChanged || !readOnce))
+        if (n === 5 && (libraryChanged || !readOnce))
             readLibrary();
-        if (n === 4)
+        if (n === 5)
             refreshStatus();
     }
     function readLibrary() {
@@ -76,17 +78,79 @@ FocusScope {
         root.close();
     }
 
+    // Log ins: the LaunchboxDB database (no login; the free source the
+    // scraper and Complete my library use), downloaded from here too. It's
+    // read in for the library's systems, so the library is read first when
+    // setup changed it (the download starts when that's done)
+    property var lb: Internal.settings.launchBoxStatus()
+    property bool lbPending: false
+    function lbStart() {
+        if (lb && lb.working) {
+            console.log("Setup: LaunchboxDB download stopped");
+            Internal.settings.launchBoxCancel();
+            lb = Internal.settings.launchBoxStatus();
+            return;
+        }
+        if (libraryChanged || !readOnce) {
+            // (the scan starts on another thread: the download waits for it
+            // to end, or goes ahead if none started)
+            lbPending = true;
+            readLibrary();
+            lbWait.restart();
+            return;
+        }
+        lbGo();
+    }
+    Timer {
+        id: lbWait
+        interval: 5000
+        onTriggered: if (root.lbPending && !Internal.scanner.running) root.lbGo()
+    }
+    function lbGo() {
+        lbPending = false;
+        console.log("Setup: LaunchboxDB download started");
+        Internal.settings.launchBoxUpdate(api.collections, !!(lb && lb.present));
+        lb = Internal.settings.launchBoxStatus();
+    }
+    readonly property string lbValue: {
+        var l = lb || {};
+        if (lbPending)
+            return qsTr("reading your games first...") + api.tr;
+        if (l.working)
+            return (l.stage === "downloading" ? qsTr("downloading... %1%") : qsTr("reading... %1%")).arg(l.progress || 0) + api.tr;
+        if (l.error)
+            return qsTr("failed: %1").arg(l.error) + api.tr;
+        if (l.present)
+            return qsTr("%1 games · %2").arg(l.games || 0).arg(String(l.date || "").slice(0, 10)) + api.tr;
+        return qsTr("over 100 MB, once") + api.tr;
+    }
+    Connections {
+        target: Internal.settings
+        function onLaunchBoxProgress(st) { root.lb = st; }
+        function onLaunchBoxFinished(st) { root.lb = st; }
+    }
+
     property var status: ({})
     function refreshStatus() { status = Internal.settings.libraryStatus(api.collections); }
     Connections {
         target: Internal.scanner
-        function onRunningChanged() { if (!Internal.scanner.running && root.step === 4) root.refreshStatus(); }
+        function onRunningChanged() {
+            if (Internal.scanner.running)
+                return;
+            if (root.lbPending) {
+                lbWait.stop();
+                root.lbGo();
+            }
+            if (root.step === 5)
+                root.refreshStatus();
+        }
     }
 
     readonly property var stepNames: [
         qsTr("App Data Folder") + api.tr,
         qsTr("Systems and ROM folders") + api.tr,
         qsTr("Import gamelist") + api.tr,
+        qsTr("Log ins") + api.tr,
         qsTr("Complete my library") + api.tr,
     ]
     readonly property string title: {
@@ -94,7 +158,8 @@ FocusScope {
             case 1: return (root.found !== "" ? qsTr("Pegasus X data found") : qsTr("Where Pegasus X keeps things")) + api.tr;
             case 2: return qsTr("Which systems do you have?") + api.tr;
             case 3: return qsTr("Import gamelist") + api.tr;
-            case 4: return qsTr("Complete my library") + api.tr;
+            case 4: return qsTr("Log ins") + api.tr;
+            case 5: return qsTr("Complete my library") + api.tr;
         }
         return "";
     }
@@ -115,6 +180,8 @@ FocusScope {
             case 3:
                 return qsTr("Already set up another front end? Bring its games, details and art in, so there's nothing to do again.") + api.tr;
             case 4:
+                return qsTr("Have a RetroAchievements or ScreenScraper account? Log in now and your achievements and more pictures come with your games. LaunchboxDB needs no account: download its database for free details and art. All optional: you can do it later in Settings.") + api.tr;
+            case 5:
                 if (Internal.scanner.running)
                     return qsTr("Reading your games...") + api.tr;
                 var st = status || {};
@@ -134,7 +201,8 @@ FocusScope {
                 ? qsTr("Start fresh deletes what Start over deletes, there and in the app's own folder; your ROMs, ES-DE's folder and your themes stay. Pegasus X starts again.")
                 : qsTr("Picking a folder of your own copies your data there, then Pegasus X starts again and setup goes on from step 2.")) + api.tr;
             case 3: return qsTr("Imports ES-DE folders: its gamelists, media and the emulators it uses. ES-DE itself stays as it is.") + api.tr;
-            case 4: return qsTr("Only empty spots are filled. Games it isn't sure about wait in Settings > Library > Needs your check.") + api.tr;
+            case 4: return qsTr("Your logins stay on this device. The LaunchboxDB download carries on in the background while you go on.") + api.tr;
+            case 5: return qsTr("Only empty spots are filled. Games it isn't sure about wait in Settings > Library > Needs your check.") + api.tr;
         }
         return "";
     }
@@ -172,6 +240,20 @@ FocusScope {
                 { "act": "next", "text": qsTr("Skip") + api.tr, "value": "" },
             ];
             case 4:
+                var ra = Internal.settings.raSettings() || {};
+                var sc = Internal.settings.scraperSettings() || {};
+                return [
+                    { "act": "ra", "text": qsTr("RetroAchievements...") + api.tr,
+                      "value": ra.user ? ra.user : qsTr("not logged in") + api.tr },
+                    { "act": "scraper", "text": qsTr("Scraper...") + api.tr,
+                      "value": sc.ssUser ? "ScreenScraper · " + sc.ssUser : qsTr("not logged in") + api.tr },
+                    { "act": "lb", "text": ((root.lb && root.lb.working) ? qsTr("Stop the LaunchboxDB download")
+                                            : (root.lb && root.lb.present) ? qsTr("Update the LaunchboxDB database")
+                                            : qsTr("Download the LaunchboxDB database")) + api.tr,
+                      "value": root.lbValue },
+                    { "act": "next", "text": qsTr("Next") + api.tr, "value": "" },
+                ];
+            case 5:
                 var st = status || {};
                 var some = !Internal.scanner.running && (st.any || 0) > 0;
                 return some ? [
@@ -214,6 +296,15 @@ FocusScope {
                 break;
             case "import":
                 openSub("EsdeImport.qml", {});
+                break;
+            case "ra":
+                openSub("RetroAchievementsScreen.qml", { "loginOnly": true, "title": qsTr("Setup > RetroAchievements") + api.tr });
+                break;
+            case "scraper":
+                openSub("ScraperScreen.qml", { "loginOnly": true });
+                break;
+            case "lb":
+                lbStart();
                 break;
             case "next":
                 goTo(step + 1);
@@ -258,6 +349,10 @@ FocusScope {
             libraryChanged = true;
             goTo(4);
         }
+        else if (from.indexOf("RetroAchievementsScreen") >= 0 || from.indexOf("ScraperScreen") >= 0) {
+            tick++;  // the rows' login names
+            list.currentIndex = from.indexOf("ScraperScreen") >= 0 ? 1 : 0;
+        }
     }
 
     Rectangle {
@@ -281,7 +376,7 @@ FocusScope {
         Repeater {
             model: root.stepNames
             delegate: Rectangle {
-                width: (steps.width - steps.spacing * 3) / 4
+                width: (steps.width - steps.spacing * (root.stepNames.length - 1)) / root.stepNames.length
                 height: vpx(42)
                 color: index + 1 === root.step ? "#3aa" : index + 1 < root.step ? "#2a4a4a" : "#333"
                 Text {
@@ -419,8 +514,8 @@ FocusScope {
         // (a step's screen, eg. Game directory and its folder picker, has its own)
         visible: !subscreen.visible && !freshDialog.visible
         items: [
-            { "keys": ["A"], "text": qsTr("choose") + api.tr },
-            { "keys": ["B"], "text": (root.step > 1 ? qsTr("previous step") : qsTr("skip setup")) + api.tr },
+            { "keys": ["A"], "text": qsTr("Choose") + api.tr },
+            { "keys": ["B"], "text": (root.step > 1 ? qsTr("Previous step") : qsTr("Skip setup")) + api.tr },
         ]
     }
 

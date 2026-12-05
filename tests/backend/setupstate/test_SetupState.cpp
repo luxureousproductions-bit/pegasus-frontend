@@ -95,6 +95,9 @@ void test_SetupState::goes_on_at_its_step()
     const setupstate::State st = setupstate::decide(m_dirs);
     QVERIFY(!st.done);
     QCOMPARE(st.step, 3);
+    // step 5 (Complete my library, since Log ins became step 4) is a step
+    setupstate::set_step(m_dirs, 5);
+    QCOMPARE(setupstate::step(m_dirs), 5);
     // a step the file can't hold: not a step
     write(setupstate::step_path(m_dirs), "9\n");
     QCOMPARE(setupstate::step(m_dirs), 0);

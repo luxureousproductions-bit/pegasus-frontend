@@ -40,7 +40,7 @@ int read_step(const QString& path)
     if (!file.open(QIODevice::ReadOnly))
         return 0;
     const int step = QString::fromLatin1(file.readAll()).trimmed().toInt();
-    return (step >= 1 && step <= 4) ? step : 0;
+    return (step >= 1 && step <= 5) ? step : 0;  // (5 steps since build 2295: Log ins is step 4)
 }
 
 bool file_not_empty(const QString& path)

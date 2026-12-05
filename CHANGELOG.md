@@ -5,6 +5,43 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-12-04
 
+### Setup: Log ins is step 4, Complete my library step 5
+
+- **What:** setup has five steps now. New step 4, **Log ins**, with:
+  - **RetroAchievements...**: the RetroAchievements screen with the
+    Account section only (username, web API key, status, how to get your
+    key), headed "Setup > RetroAchievements" (new `loginOnly` / `title`).
+  - **Scraper...**: the Scraper's ScreenScraper login only (username,
+    password, use this account, how to get an account, status), headed
+    "Setup > Scraper log in" (new `loginOnly`: opens on Accounts without
+    the LaunchboxDB part; B leaves; Start doesn't start a scrape).
+  - **Download the LaunchboxDB database** (Update... once it's there,
+    Stop the LaunchboxDB download while it runs), its progress or date on
+    the row. Like Scraper > Accounts it saves the platforms of the
+    library's systems, so when setup changed the library it's read first
+    and the download starts once that read ends (or after 5 s if no read
+    started). It carries on in the background through step 5.
+  - Each row shows who's logged in (or "not logged in"); Next goes on.
+  Complete my library is step 5 (the library is read there, as it was at
+  step 4). The step bar sizes itself to the steps. A saved setup step 5
+  is valid now (SetupState read 1-4).
+- **Why:** asked for: log in before the library is completed, and get
+  the LaunchboxDB database from setup.
+- **Not changed:** the RetroAchievements and Scraper screens from
+  Settings are as they were. Where logins are kept. Someone mid-setup at
+  the old step 4 goes on at the new step 4 (Log ins), then 5.
+- **Tests:** test_SetupState: step 5 reads back as 5 (9 still isn't a
+  step). Test environment: the first start goes through Log ins (opens
+  both login screens, back, Next) to step 5; new shots 01-wizard-4-ra,
+  01-wizard-4-scraper, 01-wizard-4-back, 01-wizard-5 (no LaunchboxDB
+  download is started there).
+- **Files:** src/frontend/menu/settings/{FirstRunWizard,
+  RetroAchievementsScreen, ScraperScreen}.qml, src/backend/SetupState.{h,cpp},
+  src/backend/model/internal/settings/Settings.h,
+  tests/backend/setupstate/test_SetupState.cpp, tests/testenv/run.sh,
+  CHANGELOG.md.
+- **Commit:** "Setup: Log ins step (RetroAchievements, Scraper, LaunchboxDB)".
+
 ### App Importer in Settings, Data sources gone, tidier prompts
 
 - **What:**

@@ -113,7 +113,7 @@ public:
     bool rootSetupNeeded() const;
     QString rootMissing() const;
     Q_INVOKABLE void setRootSetupAsked();
-    /// The first-start setup's step (1-4), or 0 when it's done (kept in the
+    /// The first-start setup's step (1-5), or 0 when it's done (kept in the
     /// app's own storage, so picking a folder in step 1 doesn't lose it)
     Q_INVOKABLE int wizardStep() const;
     Q_INVOKABLE void setWizardStep(int step);

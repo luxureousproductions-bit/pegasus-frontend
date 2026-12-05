@@ -30,6 +30,9 @@ FocusScope {
     anchors.fill: parent
 
     property string page: "main"   // main, systems, accounts, content, miximage, other, running, log
+    // Pegasus X: setup's Log ins step: only the ScreenScraper login (the
+    // Accounts page without LaunchboxDB); B leaves, Start doesn't scrape
+    property bool loginOnly: false
     property var logLines: []
     property var s: Internal.settings.scraperSettings()
     property string message: ""
@@ -92,6 +95,10 @@ FocusScope {
     }
     Component.onCompleted: {
         checkAccounts();
+        if (loginOnly) {
+            openPage("accounts");
+            return;
+        }
         // still scraping from before: its progress
         var st = Internal.settings.scraperState();
         if (st.running) {
@@ -447,6 +454,10 @@ FocusScope {
                 out.push({ "kind": "system", "text": collectionNames[i], "check": isPicked(collectionNames[i]) });
             return out;
         }
+        if (page === "accounts" && loginOnly) {
+            out = out.concat(ssRows());
+            return out;
+        }
         if (page === "accounts") {
             out.push({ "kind": "section", "text": "LaunchboxDB" });
             out.push({ "kind": "info", "text": qsTr("Status") + api.tr, "value": lbSummary, "ok": !!(lb && lb.present) });
@@ -456,15 +467,7 @@ FocusScope {
             out.push({ "kind": "toggle", "key": "launchboxFill", "text": qsTr("Fill in what the main source doesn't have") + api.tr });
             out.push({ "kind": "page", "to": "android", "text": qsTr("Extra systems for Android") + api.tr,
                        "value": (s.androidExtra || []).length > 0 ? qsTr("%1 ticked").arg((s.androidExtra || []).length) + api.tr : "" });
-            out.push({ "kind": "section", "text": "ScreenScraper" });
-            out.push({ "kind": "text", "key": "ssUser", "text": qsTr("Username") + api.tr,
-                       "value": s.ssUser !== "" ? s.ssUser : qsTr("not set") + api.tr, "muted": s.ssUser === "" });
-            out.push({ "kind": "text", "key": "ssPassword", "secret": true, "text": qsTr("Password") + api.tr,
-                       "value": s.ssPassword !== "" ? "••••••••" : qsTr("not set") + api.tr, "muted": s.ssPassword === "" });
-            out.push({ "kind": "toggle", "key": "ssUse", "text": qsTr("Use this account") + api.tr });
-            out.push({ "kind": "help", "key": "ss", "text": qsTr("How to get an account") + api.tr, "value": "" });
-            out.push({ "kind": "info", "text": qsTr("Status") + api.tr,
-                       "value": checking ? qsTr("checking...") + api.tr : (accounts.ss || ""), "ok": !!accounts.ssOk });
+            out = out.concat(ssRows());
             return out;
         }
         // Pegasus X: the LaunchBox systems your Android collections are also
@@ -663,7 +666,26 @@ FocusScope {
         if (!list.selectable(0))
             list.currentIndex = 1;
     }
+    // the ScreenScraper login (Accounts; all of setup's Scraper log in)
+    function ssRows() {
+        var out = [];
+        out.push({ "kind": "section", "text": "ScreenScraper" });
+        out.push({ "kind": "text", "key": "ssUser", "text": qsTr("Username") + api.tr,
+                   "value": s.ssUser !== "" ? s.ssUser : qsTr("not set") + api.tr, "muted": s.ssUser === "" });
+        out.push({ "kind": "text", "key": "ssPassword", "secret": true, "text": qsTr("Password") + api.tr,
+                   "value": s.ssPassword !== "" ? "••••••••" : qsTr("not set") + api.tr, "muted": s.ssPassword === "" });
+        out.push({ "kind": "toggle", "key": "ssUse", "text": qsTr("Use this account") + api.tr });
+        out.push({ "kind": "help", "key": "ss", "text": qsTr("How to get an account") + api.tr, "value": "" });
+        out.push({ "kind": "info", "text": qsTr("Status") + api.tr,
+                   "value": checking ? qsTr("checking...") + api.tr : (accounts.ss || ""), "ok": !!accounts.ssOk });
+        return out;
+    }
     function back() {
+        // setup's Scraper log in: B leaves
+        if (loginOnly && page === "accounts") {
+            root.close();
+            return;
+        }
         // scraping goes on in the background: back from its page leaves it running
         if (page === "main" || page === "running") {
             root.close();
@@ -774,7 +796,7 @@ FocusScope {
             event.accepted = true;
             back();
         }
-        else if ((event.key === 1048587 || event.key === Qt.Key_F5) && page !== "running") {
+        else if ((event.key === 1048587 || event.key === Qt.Key_F5) && page !== "running" && !loginOnly) {
             // Start: start scraping, from any page
             event.accepted = true;
             startScraper();
@@ -793,7 +815,8 @@ FocusScope {
 
     ScreenHeader {
         id: header
-        text: (root.pageTitles[root.page] || "") + api.tr
+        text: root.loginOnly && root.page === "accounts" ? qsTr("Setup > Scraper log in") + api.tr
+            : (root.pageTitles[root.page] || "") + api.tr
         z: 2
     }
 

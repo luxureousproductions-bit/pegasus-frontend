@@ -65,8 +65,10 @@ printf '[genres]\nhidden=platform\n' >> "$CFG/pegasusx.ini"
 # The fixture's game_dirs.txt is Pegasus data already in the folder: step 1 asks to use it or
 # start fresh (Start fresh's confirm shown, cancelled; Use it). Step 2: Pick my ROMs folder
 # (the picker's "Suggested" is the last folder browsed: MyGames), every system found ticked,
-# Import, back in setup; Next; step 3 Skip; step 4 reads the library with setup still on
-# screen (build 2274 and before: the theme came up here); then the theme, once.
+# Import, back in setup; Next; step 3 Skip; step 4 Log ins: RetroAchievements and Scraper
+# open their login fields only (B back to setup), Next (the LaunchboxDB download row is
+# left alone: no download here); step 5 reads the library with setup still on screen
+# (build 2274 and before: the theme came up here); then the theme, once.
 printf '\n[browse]\nlast=%s\n' "$T/MyGames" >> "$CFG/pegasusx.ini"
 start 01-first-start "" 15 PEGASUSX_TEST_ESDE_IMPORT=1 "PEGASUSX_TEST_ROM_FOLDERS=$T/MyGames"
 shot 01-wizard-1
@@ -88,8 +90,22 @@ keys Return
 sleep 1
 shot 01-wizard-3
 keys Down Return
-sleep 6
+sleep 2
 shot 01-wizard-4
+keys Return
+sleep 2
+shot 01-wizard-4-ra
+keys Escape
+sleep 1
+keys Down Return
+sleep 2
+shot 01-wizard-4-scraper
+keys Escape
+sleep 1
+shot 01-wizard-4-back
+keys Down Down Return
+sleep 6
+shot 01-wizard-5
 keys Down Return
 sleep 5
 shot 01-theme
@@ -1268,7 +1284,7 @@ PY
     if [ -s "$R/files/backups-after-start-over.txt" ]; then echo "    OK: the backup in Download is still there"; else echo "    FAILED: the backup in Download is gone"; fi
     echo "    (screenshots: 15-backup-*, 15-setup-again, 15-resume-*, 15-wipe-*, 15-start-over-restarting, 15-after-start-over)"
     echo
-    echo "## Setup (it stays up to step 4, never comes back once done, no theme while it's open)"
+    echo "## Setup (it stays up to step 5, never comes back once done, no theme while it's open)"
     for n in 01-first-start 01-restart-1 01-restart-2 01-restart-3 15-backup 15-resume 15-after-start-over; do
         echo "    $n:"
         strip_ansi "$R/logs/$n.stdout" | grep -E "Setup: |Theme: loaded|Pegasus X folder: |Game directory: Pick my ROMs" | sed 's/^\[i\] //; s/^qml: //' | head -n 16 | sed 's/^/        /'

@@ -40,6 +40,10 @@ FocusScope {
     property string message: ""
     property string lastRun: ""
     property bool changed: false    // the library is read again on the way out
+    // Pegasus X: setup's Log ins step: only the account (username, key,
+    // status, how to get it), under its own header
+    property bool loginOnly: false
+    property string title: qsTr("Settings > RetroAchievements") + api.tr
 
     function set(key, value) {
         Internal.settings.setRaSetting(key, value);
@@ -145,6 +149,8 @@ FocusScope {
     readonly property var rows: {
         var out = [];
         var st = status || {};
+        if (loginOnly)
+            return accountRows();
         out.push({ "kind": "section", "text": qsTr("Your games") + api.tr });
         out.push({ "kind": "match", "text": running ? qsTr("Stop") + api.tr : qsTr("Match my games") + api.tr,
                    "sub": " ", "value": running ? "" : (st.checked > 0 && st.checked < st.games
@@ -163,14 +169,7 @@ FocusScope {
         out.push({ "kind": "progress", "text": qsTr("Your progress") + api.tr,
                    "value": (st.total || 0) > 0 ? qsTr("%1 of %2 achievements earned · A fetches it again").arg(st.earned).arg(st.total) + api.tr
                                                 : qsTr("fetched when your games are matched") + api.tr });
-        out.push({ "kind": "section", "text": qsTr("Account") + api.tr });
-        out.push({ "kind": "text", "key": "user", "text": qsTr("Username") + api.tr,
-                   "value": s.user !== "" ? s.user : qsTr("not set") + api.tr, "muted": s.user === "" });
-        out.push({ "kind": "text", "key": "key", "secret": true, "text": qsTr("Web API key") + api.tr,
-                   "value": s.key !== "" ? "••••" + String(s.key).slice(-4) : qsTr("not set") + api.tr, "muted": s.key === "" });
-        out.push({ "kind": "info", "text": qsTr("Status") + api.tr,
-                   "value": checking ? qsTr("checking...") + api.tr : (login.text || ""), "ok": !!login.ok });
-        out.push({ "kind": "help", "text": qsTr("How to get your key") + api.tr, "value": "" });
+        out = out.concat(accountRows());
         out.push({ "kind": "section", "text": qsTr("Options") + api.tr });
         out.push({ "kind": "toggle", "key": "icons", "text": qsTr("Download the game icons") + api.tr,
                    "value": s.icons ? qsTr("On") + api.tr : qsTr("Off") + api.tr });
@@ -181,6 +180,20 @@ FocusScope {
                                                 : qsTr("downloaded when you match") + api.tr });
         out.push({ "kind": "section", "text": qsTr("For themes") + api.tr });
         out.push({ "kind": "info", "text": qsTr("A matched game carries ra-id, ra-title, ra-achievements, ra-points, ra-earned, ra-icon and ra-hash in game.extra; a game that isn't on RetroAchievements has ra-id 0.") + api.tr, "value": "" });
+        return out;
+    }
+
+    // the Account section (the whole screen in setup)
+    function accountRows() {
+        var out = [];
+        out.push({ "kind": "section", "text": qsTr("Account") + api.tr });
+        out.push({ "kind": "text", "key": "user", "text": qsTr("Username") + api.tr,
+                   "value": s.user !== "" ? s.user : qsTr("not set") + api.tr, "muted": s.user === "" });
+        out.push({ "kind": "text", "key": "key", "secret": true, "text": qsTr("Web API key") + api.tr,
+                   "value": s.key !== "" ? "••••" + String(s.key).slice(-4) : qsTr("not set") + api.tr, "muted": s.key === "" });
+        out.push({ "kind": "info", "text": qsTr("Status") + api.tr,
+                   "value": checking ? qsTr("checking...") + api.tr : (login.text || ""), "ok": !!login.ok });
+        out.push({ "kind": "help", "text": qsTr("How to get your key") + api.tr, "value": "" });
         return out;
     }
 
@@ -221,7 +234,7 @@ FocusScope {
     }
     ScreenHeader {
         id: header
-        text: qsTr("Settings > RetroAchievements") + api.tr
+        text: root.title
         z: 2
     }
 

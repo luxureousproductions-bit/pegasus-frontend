@@ -24,7 +24,7 @@
 // `pegasusx-setup-done` in the app's own storage (AppDataLocation: on Android
 // the app's files folder, which Android's Clear data and an uninstall empty;
 // the Pegasus X folders are on shared storage and stay). While setup isn't
-// done, the step it's at is `pegasusx-setup-step` beside it (1-4), so a
+// done, the step it's at is `pegasusx-setup-step` beside it (1-5), so a
 // restart goes on from there. Both are written with SafeFile.
 //
 // Decided once at the start (decide()), one "Setup:" log line:
