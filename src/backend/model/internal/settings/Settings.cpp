@@ -3115,7 +3115,12 @@ void apply_scraped(model::Game& game, const QVariantMap& changes)
         else if (key == QLatin1String("release"))
             game.setReleaseDate(QDate::fromString(it.value().toString().left(10), Qt::ISODate));
         else if (key == QLatin1String("players"))
-            game.setPlayerCount(qMax(1, it.value().toInt()));  // (cleared: 1, as a game with no players line reads)
+        {
+            // (cleared: 1 and not set, as a game with no players line reads;
+            // "1" typed is a value: kept, shown, not scraped over)
+            const int count = it.value().toString().trimmed().toInt();
+            game.setPlayerCount(qMax(1, count)).setPlayersSet(count >= 1);
+        }
         else if (key == QLatin1String("rating"))
             game.setRating(it.value().toString().remove(QLatin1Char('%')).toFloat() / 100.f);
         else if (key.startsWith(QLatin1String("x-")))
@@ -3160,7 +3165,7 @@ scraper::Job make_scraper_job(const model::Collection& coll, model::Game* game, 
         const auto m = rx_year.match(QFileInfo(path).completeBaseName());
         job.year = m.hasMatch() ? m.captured(1).toInt() : game->releaseDate().isValid() ? game->releaseDate().year() : 0;
     }
-    job.has_players = game->playerCount() > 1;
+    job.has_players = game->hasPlayers();  // ("players: 1" is one: kept unless Overwrite)
     job.has_rating = game->rating() > 0.0f;
     // (x-esrb: any value, one typed by hand too, is kept unless Overwrite)
     job.esrb = game->extraMap().value(QStringLiteral("esrb")).toStringList().join(QString()).trimmed();

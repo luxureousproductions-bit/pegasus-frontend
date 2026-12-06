@@ -402,6 +402,7 @@ void Metadata::apply_game_entry(ParserState& ps, const metafile::Entry& entry, S
                     const short a = rx_match.capturedRef(1).toShort();
                     const short b = rx_match.capturedRef(3).toShort();
                     ps.cur_game->setPlayerCount(std::max(a, b));
+                    ps.cur_game->setPlayersSet(true);  // (Pegasus X: "players: 1" too)
                 }
             }
             break;
@@ -617,7 +618,7 @@ void Metadata::finish_game_block(ParserState& ps) const
     if (into.publisherListConst().isEmpty()) into.publisherList() = from.publisherListConst();
     if (into.genreListConst().isEmpty()) into.genreList() = from.genreListConst();
     if (into.tagListConst().isEmpty()) into.tagList() = from.tagListConst();
-    if (into.playerCount() <= 1 && from.playerCount() > 1) into.setPlayerCount(from.playerCount());
+    if (!into.hasPlayers() && from.hasPlayers()) into.setPlayerCount(from.playerCount()).setPlayersSet(true);
     if (!into.releaseDate().isValid()) into.setReleaseDate(from.releaseDate());
     if (into.rating() <= 0.f) into.setRating(from.rating());
     if (into.launchCmd().isEmpty()) into.setLaunchCmd(from.launchCmd());

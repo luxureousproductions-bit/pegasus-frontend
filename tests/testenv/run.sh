@@ -1017,7 +1017,11 @@ cat > "$T/edits.json" <<JSON
   { "title": "Super Mario World", "coll": "$SNES_NAME", "file": "/storage/ROMs/snes/",
     "changes": { "title": "Super Mario World Edited", "genre": ["Platform", "Edited genre"], "players": "4" } },
   { "title": "The Legend of Zelda - A Link to the Past (USA)", "coll": "$SNES_NAME",
-    "changes": { "players": "2" } }
+    "changes": { "players": "2" } },
+  { "title": "Metroid Fusion (USA)", "coll": "Nintendo Game Boy Advance",
+    "changes": { "players": "1" } },
+  { "title": "Super Mario Odyssey", "coll": "Nintendo Switch",
+    "changes": { "players": "1" } }
 ]
 JSON
 cp "$T/edits.json" "$R/files/edit-edits.json"
@@ -1419,13 +1423,17 @@ want = [
     ("Chrono Trigger Edited", "Chrono Trigger (USA).sfc", "Role-playing, Time travel", "3"),
     ("Super Mario World Edited", "/storage/ROMs/snes/Super Mario World", "Platform, Edited genre", "4"),
     ("The Legend of Zelda - A Link to the Past (USA)", "A Link to the Past (USA).sfc", None, "2"),
+    # Players 1 (build 2297: it used to read back as "not set", so the editor showed it empty)
+    ("Metroid Fusion (USA)", "Metroid Fusion (USA).gba", None, "1"),
+    ("Super Mario Odyssey", "Super Mario Odyssey.nsp", None, "1"),
 ]
 for name, when in [("edit-details-1.txt.after-save", "right after saving"), ("edit-details-2.txt", "after a restart"),
                    ("edit-details-3.txt", "after a second restart (cached library)")]:
     lines = read(name)
     for title, path, genre, players in want:
         r = row(lines, title, path)
-        ok = r is not None and (genre is None or r[1] == "genre: " + genre) and r[2] == "players: " + players
+        ok = r is not None and (genre is None or r[1] == "genre: " + genre) and r[2] == "players: " + players \
+            and (len(r) < 6 or r[5] == "players set: yes")
         print(("OK: " if ok else "FAILED: ") + "%s, %s: %s" % (title, when, " | ".join(r) if r else "not there: " + "; ".join(
             l for l in lines if path in l)))
 # both of Chrono Trigger's entries have the edit (SNES's, where it was saved, and My SNES picks', read first)

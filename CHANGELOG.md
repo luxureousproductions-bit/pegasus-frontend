@@ -5,6 +5,45 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-12-06
 
+### Metadata editor: Players 1 saves and shows again
+
+- **What:** a Players value of 1 typed in the metadata editor now shows
+  when the editor opens again, after a restart (cached library too) and a
+  rescan, and a scrape keeps it (Overwrite still replaces it, as for every
+  field). Clearing Players still takes the line out of the file.
+- **Why (the cause):** Players was saved fine ("players: 1" in the game
+  directory file), but 1 is also the count every game without a players
+  line has, and everything read 1 as "not set": the editor showed Players
+  only above 1 (MetadataEditor readGame: `g.players > 1`), so a saved 1
+  came back empty; the scraper's "has players" (`playerCount() > 1`) let
+  a scrape fill it again; the files' gap-filling and the override layer
+  treated it as empty. 2 and more always saved (the test environment
+  checks 2, 3 and 4 through restarts). A game now remembers that it has a
+  players line (Game `playersSet`, `hasPlayers()`): set by the Pegasus and
+  ES-DE gamelist readers, by the editor's save (any number from 1; cleared:
+  not set), kept by the override and gap-fill merges and the import's own
+  entry, and stored in the library cache (schema 4: one full read at the
+  first start after the update). The editor's number check takes 1 and up
+  (0 was saved and read back as 1).
+- **Not changed:** the file format ("players: N"), how 2 and more read,
+  ranges ("2-4" reads as 4, as before), the theme (it shows `players` as
+  before), art, launch commands, RetroAchievements. Other fields.
+- **Tests:** test_PegasusProvider: "players: 1" reads as set, no line as
+  not set (a Subdir Game line added to its data). Test environment 17b:
+  Players 1 saved on Metroid Fusion (Game Boy Advance) and Super Mario
+  Odyssey (Switch), checked right after saving, after a restart and after
+  a cached restart; each line of the details dump says whether players is
+  set.
+- **Files:** src/backend/model/gaming/Game.h,
+  src/backend/model/internal/settings/Settings.cpp,
+  src/backend/providers/{GameDataCache.cpp, Overrides.cpp,
+  es2/Es2Metadata.cpp, esde/EsdeProvider.cpp,
+  pegasus_metadata/PegasusMetadata.cpp},
+  src/frontend/menu/settings/MetadataEditor.qml, src/frontend/main.qml
+  (the test dump), tests/backend/providers/pegasus/{test_PegasusProvider.cpp,
+  data/with_meta/metadata.pegasus.txt}, tests/testenv/run.sh, CHANGELOG.md.
+- **Commit:** "Metadata editor: Players 1 saves and shows again".
+
 ### Update custom emulator rules (community launch rules, on request)
 
 - **What:** a new row in Settings > Library > Options, **Update custom

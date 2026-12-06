@@ -176,8 +176,8 @@ void apply_game(model::Game& live, const model::Game& over, Mode mode)
             live.genreList().clear();
         if (cleared("tag") && over.tagListConst().isEmpty())
             live.tagList().clear();
-        if (cleared("players") && over.playerCount() <= 1)
-            live.setPlayerCount(1);
+        if (cleared("players") && !over.hasPlayers())
+            live.setPlayerCount(1).setPlayersSet(false);
         if (cleared("release") && !over.releaseDate().isValid())
             live.setReleaseDate(QDate());
         if (cleared("rating") && over.rating() <= 0.f)
@@ -191,8 +191,8 @@ void apply_game(model::Game& live, const model::Game& over, Mode mode)
     take_list(over.publisherListConst(), live.publisherList());
     take_list(over.genreListConst(), live.genreList());
     take_list(over.tagListConst(), live.tagList());
-    if (details && over.playerCount() > 1 && (replace || live.playerCount() <= 1))
-        live.setPlayerCount(over.playerCount());
+    if (details && over.hasPlayers() && (replace || !live.hasPlayers()))
+        live.setPlayerCount(over.playerCount()).setPlayersSet(true);
     if (details && over.releaseDate().isValid() && (replace || !live.releaseDate().isValid()))
         live.setReleaseDate(over.releaseDate());
     if (details && over.rating() > 0.f && (replace || live.rating() <= 0.f))

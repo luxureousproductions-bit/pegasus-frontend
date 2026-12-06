@@ -242,6 +242,10 @@ void test_PegasusProvider::with_meta()
         QCOMPARE(game.launchCmd(), common_launch);
         QCOMPARE(game.launchWorkdir(), common_workdir);
         QCOMPARE(game.launchCmdBasedir(), common_basedir);
+        // Pegasus X: no players line: the default 1, not a value of its own
+        QCOMPARE(game.playerCount(), 1);
+        QVERIFY(!game.playersSet());
+        QVERIFY(!game.hasPlayers());
     }
 
     // Basic
@@ -257,6 +261,7 @@ void test_PegasusProvider::with_meta()
         QCOMPARE(game.publisherListConst(), QStringList({"The Company"}));
         QCOMPARE(game.genreListConst(), QStringList({"genre1", "genre2", "genre with spaces"}));
         QCOMPARE(game.playerCount(), 4);
+        QVERIFY(game.playersSet());
         QCOMPARE(game.releaseDate(), QDate(1998, 5, 1));
         QCOMPARE(game.summary(), QStringLiteral("something short here"));
         QCOMPARE(game.description(), QStringLiteral("a very long\n\ndescription"));
@@ -286,6 +291,10 @@ void test_PegasusProvider::with_meta()
         const model::Game& game = get_game_by_file_path(games, file_path);
 
         QCOMPARE(game.title(), QStringLiteral("Subdir Game"));
+        // Pegasus X: "players: 1" is a value (the editor shows it, a scrape keeps it)
+        QCOMPARE(game.playerCount(), 1);
+        QVERIFY(game.playersSet());
+        QVERIFY(game.hasPlayers());
         QCOMPARE(game.launchCmd(), common_launch);
         QCOMPARE(game.launchWorkdir(), common_workdir);
         QCOMPARE(game.launchCmdBasedir(), common_basedir);

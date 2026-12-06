@@ -41,6 +41,7 @@ description: a very
 
 game: Subdir Game
 file: subdir/game_in_subdir.ext
+players: 1
 
 
 # Test multiple files

@@ -261,6 +261,7 @@ void Metadata::apply_metadata(model::GameFile& gamefile, const QDir& xml_dir, Ha
         const short a = players_match.captured(1).toShort();
         const short b = players_match.captured(3).toShort();
         game.setPlayerCount(std::max(a, b));
+        game.setPlayersSet(true);
     }
 
     // then the bools

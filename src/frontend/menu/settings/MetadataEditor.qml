@@ -1305,7 +1305,8 @@ FocusScope {
             return l !== "application" && l !== "emulator";
         });
         o["release"] = (g.release && !isNaN(g.release.getTime())) ? Qt.formatDate(g.release, "yyyy-MM-dd") : "";
-        o["players"] = g.players > 1 ? String(g.players) : "";
+        // (a players line of 1 is a value too: playersSet; no line reads as 1, shown empty)
+        o["players"] = (g.playersSet || g.players > 1) ? String(g.players) : "";
         o["rating"] = g.rating > 0 ? Math.round(g.rating * 100) + "%" : "";
         // one text: the description, else the summary
         o["description"] = g.description || g.summary || "";
@@ -3702,8 +3703,8 @@ FocusScope {
             }
             else {
                 value = (f.type === "command" ? raw.replace(/\s*\n\s*/g, " ") : raw).trim();
-                if (f.type === "number" && value !== "" && !/^\d+$/.test(value)) {
-                    hint.text = qsTr("Type a number, eg. 2.") + api.tr;
+                if (f.type === "number" && value !== "" && !/^[1-9]\d*$/.test(value)) {
+                    hint.text = qsTr("Type a number from 1, eg. 2.") + api.tr;
                     return;
                 }
                 if (f.type === "rating" && value !== "") {

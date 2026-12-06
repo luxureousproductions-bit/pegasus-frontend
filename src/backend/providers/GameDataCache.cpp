@@ -46,7 +46,8 @@ namespace {
 // 2: games and collections keep their extra (x-) fields
 // 3: a game file listed in two metadata files keeps both collections
 //    (one full scan, so a cache saved without them isn't restored)
-constexpr int CACHE_SCHEMA_VERSION = 3;
+// 4: players_set: a game's "players: 1" is kept as its value (one full scan)
+constexpr int CACHE_SCHEMA_VERSION = 4;
 
 QJsonArray string_list_to_json(const QStringList& values)
 {
@@ -254,6 +255,7 @@ QJsonObject game_to_json(const model::Game& game)
     add_non_empty_array(obj, QStringLiteral("genres"), string_list_to_json(game.genreListConst()));
     add_non_empty_array(obj, QStringLiteral("tags"), string_list_to_json(game.tagListConst()));
     obj[QStringLiteral("player_count")] = game.playerCount();
+    obj[QStringLiteral("players_set")] = game.playersSet();
     obj[QStringLiteral("rating")] = game.rating();
     obj[QStringLiteral("release_date")] = game.releaseDate().toString(Qt::ISODate);
     obj[QStringLiteral("missing")] = game.isMissing();
@@ -415,6 +417,7 @@ bool GameDataCache::load(
         game->genreList().append(json_to_string_list(obj.value(QStringLiteral("genres"))));
         game->tagList().append(json_to_string_list(obj.value(QStringLiteral("tags"))));
         game->setPlayerCount(obj.value(QStringLiteral("player_count")).toInt(1));
+        game->setPlayersSet(obj.value(QStringLiteral("players_set")).toBool(false));
         game->setRating(static_cast<float>(obj.value(QStringLiteral("rating")).toDouble(0.0)));
         game->setReleaseDate(QDate::fromString(obj.value(QStringLiteral("release_date")).toString(), Qt::ISODate));
         game->setMissing(obj.value(QStringLiteral("missing")).toBool(false));

@@ -59,6 +59,9 @@ struct GameData {
     bool has_raw = false;
 
     short player_count = 1;
+    // Pegasus X: a players line was read (or typed): 1 is a value too, not
+    // only the count a game without one has
+    bool players_set = false;
     float rating = 0.0;
     QDate release_date;
 
@@ -96,6 +99,9 @@ public:
     GETTER(const QString&, slug, slug)
     GETTER(const QDate&, releaseDate, release_date)
     GETTER(int, playerCount, player_count)
+    GETTER(bool, playersSet, players_set)
+    /// a player count of its own (a players line, 1 too), not the default 1
+    bool hasPlayers() const { return m_data.players_set || m_data.player_count > 1; }
     GETTER(float, rating, rating)
 
     GETTER(const QStringList&, developerListConst, developers)
@@ -136,6 +142,7 @@ public:
     Game& setFavorite(bool val);
     Game& setRating(float rating);
     Game& setPlayerCount(int player_count);
+    Game& setPlayersSet(bool set) { m_data.players_set = set; return *this; }
     Game& setMissing(bool val);
 #undef SETTER
 
@@ -161,6 +168,7 @@ public:
     Q_PROPERTY(QString slug READ slug CONSTANT)
     Q_PROPERTY(QDate release READ releaseDate NOTIFY dataChanged)
     Q_PROPERTY(int players READ playerCount NOTIFY dataChanged)
+    Q_PROPERTY(bool playersSet READ hasPlayers NOTIFY dataChanged)
     Q_PROPERTY(float rating READ rating NOTIFY dataChanged)
 
     Q_PROPERTY(int releaseYear READ releaseYear NOTIFY dataChanged)

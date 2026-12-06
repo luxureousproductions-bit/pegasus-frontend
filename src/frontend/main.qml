@@ -744,7 +744,8 @@ Window {
                             for (var tc = 0; t.collections && tc < t.collections.count; tc++)
                                 colls.push(t.collections.get(tc).name);
                             out.push(t.title + " | genre: " + (t.genreList || []).join(", ") + " | players: " + t.players
-                                     + " | file: " + (t.files.count > 0 ? t.files.get(0).path : "") + " | in: " + colls.join(", "));
+                                     + " | file: " + (t.files.count > 0 ? t.files.get(0).path : "") + " | in: " + colls.join(", ")
+                                     + " | players set: " + (t.playersSet ? "yes" : "no"));
                         }
                         out.sort();
                         return out.join("\n") + "\n";

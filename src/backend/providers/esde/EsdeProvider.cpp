@@ -1606,7 +1606,7 @@ void merge_own_into(model::Game& into, const model::Game& own)
     if (!own.publisherListConst().isEmpty()) into.publisherList() = own.publisherListConst();
     if (!own.genreListConst().isEmpty()) into.genreList() = own.genreListConst();
     if (!own.tagListConst().isEmpty()) into.tagList() = own.tagListConst();
-    if (own.playerCount() > 1) into.setPlayerCount(own.playerCount());
+    if (own.hasPlayers()) into.setPlayerCount(own.playerCount()).setPlayersSet(true);
     if (own.releaseDate().isValid()) into.setReleaseDate(own.releaseDate());
     if (own.rating() > 0.f) into.setRating(own.rating());
     // your art first, the folder's and ES-DE's after it
@@ -1711,7 +1711,7 @@ QString game_entry(const model::Game& game, const QStringList& files, const QDir
         stream << "publisher: " << publishers << '\n';
     if (!genres.isEmpty() && !(own && !joined(own->genreListConst()).isEmpty()))
         stream << "genre: " << genres << '\n';
-    if (game.playerCount() > 1 && !(own && own->playerCount() > 1))
+    if (game.playerCount() > 1 && !(own && own->hasPlayers()))
         stream << "players: " << game.playerCount() << '\n';
     if (game.releaseDate().isValid() && !(own && own->releaseDate().isValid()))
         stream << "release: " << game.releaseDate().toString(Qt::ISODate) << '\n';
@@ -2630,7 +2630,7 @@ OriginalGame original_game(const QString& collection_name, const QString& game_p
     out.details.insert(QStringLiteral("developer"), joined(game->developerListConst()));
     out.details.insert(QStringLiteral("publisher"), joined(game->publisherListConst()));
     out.details.insert(QStringLiteral("genre"), joined(game->genreListConst()));
-    out.details.insert(QStringLiteral("players"), game->playerCount() > 1 ? QString::number(game->playerCount()) : QString());
+    out.details.insert(QStringLiteral("players"), game->hasPlayers() ? QString::number(game->playerCount()) : QString());
     out.details.insert(QStringLiteral("release"), game->releaseDate().isValid() ? game->releaseDate().toString(Qt::ISODate) : QString());
     out.details.insert(QStringLiteral("rating"), game->rating() > 0.f ? QString::number(qRound(game->rating() * 100.f)) % QLatin1Char('%') : QString());
     out.details.insert(QStringLiteral("description"), !game->description().isEmpty() ? game->description() : game->summary());
