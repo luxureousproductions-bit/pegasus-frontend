@@ -285,6 +285,12 @@ public:
     /// Downloads ES-DE's latest Android emulator lists (emulatorListUpdated
     /// when done); they're used instead of the copy built into the app
     Q_INVOKABLE void updateEmulatorList();
+    /// Pegasus X: the community launch rules (CustomRules.h): the latest
+    /// release of GlazedBelmont/es-de-android-custom-systems, put in
+    /// ES-DE/custom_systems; only when asked (customRulesUpdated when done)
+    Q_INVOKABLE void updateCustomRules();
+    /// what's there now: { text, sub, warn } for the row
+    Q_INVOKABLE QVariantMap customRulesInfo() const;
 
     // Pegasus X: Android collections
     Q_INVOKABLE QVariantList androidApps() const;
@@ -648,6 +654,7 @@ signals:
     void emulatorSaved(QString collection, QString gamePath, QString error);
     void androidGamesDone(QString action, QString collection, int count);
     void emulatorListUpdated(bool ok, QString message);
+    void customRulesUpdated(bool ok, QString message, QString detail);
     void esdeImportSystemsReady(QVariantList systems);
     void androidDirsChanged();
     void providerReloadingRequested();
@@ -662,6 +669,7 @@ private:
     bool m_esde_import_running = false;
     bool m_rom_refresh_started = false;
     QNetworkAccessManager* m_netman = nullptr;
+    bool m_custom_rules_busy = false;  // Update custom emulator rules running
     std::atomic<bool> m_backup_cancel { false };
     bool m_backup_busy = false;
     bool m_solid_scanning = false;   ///< Find solid-colour art looking

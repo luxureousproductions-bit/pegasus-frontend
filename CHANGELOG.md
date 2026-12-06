@@ -3,6 +3,77 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-06
+
+### Update custom emulator rules (community launch rules, on request)
+
+- **What:** a new row in Settings > Library > Options, **Update custom
+  emulator rules**, right under the official Emulator list. Pressing A:
+  - asks GitHub for the latest published release of
+    GlazedBelmont/es-de-android-custom-systems (`releases/latest`, never
+    the tags sorted by name: they go v1.6.2, then v1.63 to v1.69);
+  - takes that release's `es_systems.xml` and `es_find_rules.xml` from its
+    own files (assets) when it has both, else the repository's files at
+    the release's tag (v1.69 has both: the assets are used);
+  - checks both before touching anything: XML that reads to its end, a
+    `<systemList>` with named `<system>`s and a `<ruleList>` with named
+    `<emulator>`s (an HTML error page, a cut-off download or the files
+    swapped are refused: "Invalid file: ... Nothing changed.");
+  - copies the files there now to
+    `ES-DE/custom_systems/pegasusx-backups/<date-time>/` (never removed by
+    Pegasus X), then saves both the safe way (SafeFile.h); if the second
+    can't be saved, the first is put back as it was;
+  - notices your own files: a record in the Pegasus X folder
+    (`pegasusx-custom-rules.json`: the release and each file's checksum)
+    tells files this updater put there from files you put there or
+    edited; then the row says your files were kept, and where;
+  - "up to date: v1.69" (no download) when the latest release is the one
+    installed and both files are as it put them; pressed again after you
+    edited one, it installs again, with your edit kept in the backup;
+  - after an update, the emulator choices are read again (as the official
+    update does): no restart. Games keep the emulator they have; new
+    emulators are in each collection's emulator choice.
+  The row says what's there ("v1.69 installed", "your own files", "not
+  installed", "no ES-DE folder", "folder not readable"), and under it the
+  folder or the exact error: no network, GitHub's rate limit (with the time
+  it's over), invalid file, folder not readable or not writable.
+- **Where it writes, as the code reads it (checked, not assumed):**
+  Pegasus X reads custom systems and find rules only from
+  `ES-DE/custom_systems/es_systems.xml` and `es_find_rules.xml`, in the
+  first storage whose `ES-DE` folder has `settings/es_settings.xml` or
+  `gamelists/` (EsdeProvider `esde_default_dir()`). Custom ones come before
+  the official list: a custom system of the same name replaces the official
+  one in an import (as in ES-DE), its commands come first in the emulator
+  choices, and a custom emulator in the find rules replaces the official
+  one of that name. With no such ES-DE folder nothing reads them, so the
+  row writes nothing then and says why. The app has All files access
+  (MANAGE_EXTERNAL_STORAGE) to write there.
+- **Why:** to get launch commands for newly released emulators without
+  copying files by hand.
+- **Not changed:** the official Emulator list (its update, `esde-lists/`,
+  its weekly refresh), the theme, Guide, art. No check runs by itself.
+  Installed emulator apps aren't touched. A new emulator only shows once
+  the repository has it (v1.69: one "Lemon (Standalone)" Switch command,
+  with the regular, Lite and other packages under LEMON; ARMSX3 under
+  ps3). No GitHub token is sent.
+- **Tests:** new test_CustomRules (35 test programs): the release's files
+  from assets or from the tag, a release without a tag or a prerelease,
+  GitHub's errors (no network, rate limit with its time, 404), both files'
+  checks (swapped, empty, HTML, cut off, nothing in them), a fresh install,
+  an update with its backup, your own files and edited files noticed, an
+  invalid file changing nothing, the rules' save failing (SafeFile's test
+  hook) putting the systems back, up to date. Test environment: section 19,
+  last of all, presses the row twice against the real GitHub and shows the
+  result in the summary (not counted as OK or FAILED: it depends on
+  GitHub).
+- **Files:** src/backend/CustomRules.{h,cpp} (new),
+  src/backend/{CMakeLists.txt, backend.pro},
+  src/backend/model/internal/settings/Settings.{h,cpp},
+  src/frontend/menu/settings/MetadataEditor.qml,
+  tests/backend/customrules/ (new), tests/backend/backend.pro,
+  tests/CMakeLists.txt, tests/testenv/run.sh, CHANGELOG.md.
+- **Commit:** "Update custom emulator rules (GlazedBelmont's custom systems)".
+
 ## 2026-12-04
 
 ### Setup: Log ins is step 4, Complete my library step 5

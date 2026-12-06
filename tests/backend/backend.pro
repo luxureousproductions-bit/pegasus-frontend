@@ -7,6 +7,7 @@ SUBDIRS += \
     metadataaliases \
     recovery \
     setupstate \
+    customrules \
     solidart \
     safefile \
     scraper \

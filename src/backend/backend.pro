@@ -29,6 +29,7 @@ SOURCES += \
     Recovery.cpp \
     SetupState.cpp \
     SafeFile.cpp \
+    CustomRules.cpp \
     Scraper.cpp \
     EsrbDescriptors.cpp \
     FolderCopy.cpp \
@@ -56,6 +57,7 @@ HEADERS += \
     Recovery.h \
     SetupState.h \
     SafeFile.h \
+    CustomRules.h \
     Scraper.h \
     EsrbDescriptors.h \
     FolderCopy.h \

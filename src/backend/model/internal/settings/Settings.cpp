@@ -54,6 +54,7 @@
 #include "EsrbDescriptors.h"
 #include "ThemeStore.h"
 #include "Updater.h"
+#include "CustomRules.h"
 #include "model/gaming/Assets.h"
 // Android only (ES-DE import, emulators, metadata editing)
 #ifdef WITH_COMPAT_ESDE
@@ -1370,6 +1371,164 @@ void Settings::updateEmulatorList()
             emit emulatorListUpdated(true, tr("Updated: %1 systems.").arg(systems.count("<system>")));
         });
     }
+}
+
+namespace {
+/// ES-DE/custom_systems of the ES-DE folder Pegasus X reads custom systems
+/// from (the first storage's ES-DE with settings/es_settings.xml or
+/// gamelists/; EsdeProvider's esde_default_dir), "" when there's none
+QString custom_rules_dir()
+{
+#ifdef WITH_COMPAT_ESDE
+    const QString esde = providers::esde::esde_default_dir();
+    if (!esde.isEmpty())
+        return esde + QStringLiteral("/custom_systems");
+#endif
+    return {};
+}
+QString no_esde_folder_text()
+{
+    return QStringLiteral("No ES-DE folder found: Pegasus X reads custom rules only from ES-DE/custom_systems "
+                          "of an ES-DE folder with settings/es_settings.xml or gamelists/. Nothing changed.");
+}
+} // namespace
+
+QVariantMap Settings::customRulesInfo() const
+{
+    const QString dir = custom_rules_dir();
+    if (dir.isEmpty()) {
+        return QVariantMap { { QStringLiteral("text"), tr("no ES-DE folder") },
+                             { QStringLiteral("sub"), no_esde_folder_text() },
+                             { QStringLiteral("warn"), true } };
+    }
+    const QJsonObject record = customrules::load_record(customrules::record_path());
+    const customrules::Current now = customrules::current(dir, record);
+    if (!now.readable) {
+        return QVariantMap { { QStringLiteral("text"), tr("folder not readable") },
+                             { QStringLiteral("sub"), now.error }, { QStringLiteral("warn"), true } };
+    }
+    QString text;
+    if (now.from_updater)
+        text = tr("%1 installed").arg(now.version);
+    else if (now.has_files)
+        text = tr("your own files");
+    else
+        text = tr("not installed");
+    return QVariantMap { { QStringLiteral("text"), text },
+                         { QStringLiteral("sub"), dir },
+                         { QStringLiteral("warn"), false } };
+}
+
+void Settings::updateCustomRules()
+{
+    if (m_custom_rules_busy)
+        return;
+    const QString dir = custom_rules_dir();
+    if (dir.isEmpty()) {
+        emit customRulesUpdated(false, tr("no ES-DE folder"), no_esde_folder_text());
+        return;
+    }
+    if (!m_netman)
+        m_netman = new QNetworkAccessManager(this);
+    m_custom_rules_busy = true;
+
+    // the latest published release (GitHub's releases/latest: the tags
+    // aren't in an order a name sort gets right, eg. v1.6.2 then v1.63)
+    QNetworkRequest request{QUrl(customrules::latest_release_url())};
+    request.setRawHeader("Accept", "application/vnd.github+json");
+    request.setRawHeader("User-Agent", "PegasusX");
+    request.setTransferTimeout(30000);
+    QNetworkReply* const reply = m_netman->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, dir]{
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const QByteArray body = reply->readAll();
+        const QString error = status == 200 ? QString()
+            : customrules::github_error(status, reply->error() == QNetworkReply::NoError ? 0 : int(reply->error()),
+                                        reply->rawHeader("X-RateLimit-Remaining"), reply->rawHeader("X-RateLimit-Reset"));
+        reply->deleteLater();
+        const auto fail = [this](const QString& short_text, const QString& detail) {
+            m_custom_rules_busy = false;
+            Log::warning(LOGMSG("Custom rules: %1").arg(detail));
+            emit customRulesUpdated(false, short_text, detail);
+        };
+        if (!error.isEmpty())
+            return fail(tr("couldn't check"), error);
+
+        const customrules::Release release = customrules::read_release(QJsonDocument::fromJson(body).object());
+        if (!release.error.isEmpty())
+            return fail(tr("couldn't check"), release.error);
+
+        const QJsonObject record = customrules::load_record(customrules::record_path());
+        if (customrules::up_to_date(dir, record, release.tag)) {
+            m_custom_rules_busy = false;
+            Log::info(LOGMSG("Custom rules: %1 is the latest release, already installed").arg(release.tag));
+            emit customRulesUpdated(true, tr("up to date: %1").arg(release.tag), dir);
+            return;
+        }
+
+        // both files, before either is put in place
+        Log::info(LOGMSG("Custom rules: downloading %1 (%2)").arg(release.tag,
+            release.from_assets ? QStringLiteral("release files") : QStringLiteral("repository files at the tag")));
+        auto* const results = new QHash<QString, QByteArray>();
+        auto* const errors = new QStringList();
+        auto* const pending = new int(2);
+        for (const auto& file : { qMakePair(QString::fromLatin1(customrules::SYSTEMS_FILE), release.systems_url),
+                                  qMakePair(QString::fromLatin1(customrules::RULES_FILE), release.rules_url) }) {
+            QNetworkRequest get{QUrl(file.second)};
+            get.setRawHeader("User-Agent", "PegasusX");
+            get.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+            get.setTransferTimeout(60000);
+            QNetworkReply* const file_reply = m_netman->get(get);
+            const QString name = file.first;
+            connect(file_reply, &QNetworkReply::finished, this, [this, file_reply, name, results, errors, pending, dir, release, fail]{
+                const int file_status = file_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+                if (file_reply->error() == QNetworkReply::NoError && file_status == 200)
+                    results->insert(name, file_reply->readAll());
+                else {
+                    errors->append(QStringLiteral("%1: %2").arg(name, customrules::github_error(file_status,
+                        file_reply->error() == QNetworkReply::NoError ? 0 : int(file_reply->error()),
+                        file_reply->rawHeader("X-RateLimit-Remaining"), file_reply->rawHeader("X-RateLimit-Reset"))));
+                }
+                file_reply->deleteLater();
+                if (--(*pending) > 0)
+                    return;
+
+                const QByteArray systems = results->value(QString::fromLatin1(customrules::SYSTEMS_FILE));
+                const QByteArray rules = results->value(QString::fromLatin1(customrules::RULES_FILE));
+                const QStringList download_errors = *errors;
+                delete results;
+                delete errors;
+                delete pending;
+                if (!download_errors.isEmpty())
+                    return fail(tr("couldn't download"), download_errors.join(QStringLiteral(" ")) + QStringLiteral(" Nothing changed."));
+
+                const QString when = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+                const customrules::Installed done = customrules::install(dir, systems, rules, release.tag,
+                                                                         customrules::record_path(), when);
+                if (!done.ok)
+                    return fail(tr("not updated"), done.error);
+
+#ifdef WITH_COMPAT_ESDE
+                // read again: the emulators each collection can pick (the
+                // import and the library read the files each time anyway)
+                providers::esde::invalidate_emulator_setup();
+#endif
+                m_custom_rules_busy = false;
+                // (the backup folder by its name in custom_systems: the row has two lines)
+                const QString backup = QDir(dir).relativeFilePath(done.backup_dir);
+                QString detail = tr("%1 systems, %2 emulators. Loaded, no restart needed: new emulators are in each "
+                                    "collection's emulator choice; games keep the one they have.")
+                    .arg(done.systems).arg(done.emulators);
+                if (!done.backup_dir.isEmpty()) {
+                    detail += QLatin1Char(' ') + (done.was_edited
+                        ? tr("Your own or edited files were there: kept in custom_systems/%1.")
+                        : tr("Previous files kept in custom_systems/%1.")).arg(backup);
+                }
+                Log::info(LOGMSG("Custom rules: %1 installed in %2. %3").arg(release.tag, dir, detail));
+                emit customRulesUpdated(true, tr("%1 installed").arg(release.tag), detail);
+            });
+        }
+    });
 }
 
 QVariantMap Settings::gameEmulators(const QString& collection_name) const

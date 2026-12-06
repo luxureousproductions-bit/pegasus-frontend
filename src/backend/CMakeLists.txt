@@ -38,6 +38,8 @@ add_library(pegasus-backend
     SetupState.h
     SafeFile.cpp
     SafeFile.h
+    CustomRules.cpp
+    CustomRules.h
     Scraper.cpp
     Scraper.h
     EsrbDescriptors.cpp

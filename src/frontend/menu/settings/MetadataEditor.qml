@@ -951,6 +951,29 @@ FocusScope {
             root.choicesFor = "";  // read again with the new list
         }
     }
+    // Pegasus X: the community launch rules (GlazedBelmont's
+    // es-de-android-custom-systems) in ES-DE/custom_systems: only when A is
+    // pressed, never by itself; the Emulator list above is left alone
+    property var customRules: Internal.settings.customRulesInfo()
+    property bool customRulesUpdating: false
+    function updateCustomRules() {
+        if (customRulesUpdating)
+            return;
+        customRulesUpdating = true;
+        keepPosition(function() {
+            customRules = { "text": qsTr("checking GitHub...") + api.tr, "sub": customRules.sub, "warn": false };
+        });
+        Internal.settings.updateCustomRules();
+    }
+    Connections {
+        target: Internal.settings
+        function onCustomRulesUpdated(ok, text, detail) {
+            root.customRulesUpdating = false;
+            root.keepPosition(function() { root.customRules = { "text": text, "sub": detail, "warn": !ok }; });
+            if (ok)
+                root.choicesFor = "";  // read again with the new rules
+        }
+    }
     // the folder each kind of art goes in (ES-DE's names)
     readonly property var artDataFolders: ({
         "art:video": "videos", "art:screenshot": "screenshots", "art:titlescreen": "titlescreens",
@@ -1853,6 +1876,9 @@ FocusScope {
                 if (root.appPickerAvailable)
                     out.push({ "kind": "appimport", "text": qsTr("App Importer...") + api.tr, "value": root.appImportValue() });
                 out.push({ "kind": "emulist", "text": qsTr("Emulator list") + api.tr, "value": root.emuListInfo });
+                out.push({ "kind": "customrules", "text": qsTr("Update custom emulator rules") + api.tr,
+                           "value": root.customRules.text || "", "sub": root.customRules.sub || "",
+                           "warn": !!root.customRules.warn });
                 out.push({ "kind": "datadir", "text": qsTr("Scraped Art Folder") + api.tr,
                            "value": root.dataDir, "muted": false });
                 var hk = root.housekeeping || {};
@@ -2424,6 +2450,8 @@ FocusScope {
                 root.askOriginal("details");
             else if (row.kind === "emulist")
                 root.updateEmulatorList();
+            else if (row.kind === "customrules")
+                root.updateCustomRules();
             else if (row.kind === "cleanup")
                 root.cleanUp();
             else if (row.kind === "backups")
@@ -2497,9 +2525,13 @@ FocusScope {
             // a second, smaller line (Complete my library: live while it works)
             readonly property string subText: modelData.kind === "complete" ? root.completeSub : (modelData.sub || "")
             readonly property bool hasSub: subText !== ""
+            // (Update custom emulator rules: its status, an error too, wraps to
+            // a second line instead of being cut; the row grows for it)
+            readonly property bool subWraps: modelData.kind === "customrules"
+            readonly property real subExtra: subWraps && hasSub ? Math.max(0, subLine.height - vpx(20)) : 0
 
             width: ListView.view.width
-            height: isSection ? sectionText.height : (isInfo ? vpx(44) : isSave ? vpx(64) : hasSub ? vpx(22) * 3.4 : vpx(22) * 2.4)
+            height: isSection ? sectionText.height : (isInfo ? vpx(44) : isSave ? vpx(64) : hasSub ? vpx(22) * 3.4 + subExtra : vpx(22) * 2.4)
 
             // a line between sections (above every section title but the first)
             Rectangle {
@@ -2556,12 +2588,15 @@ FocusScope {
                 anchors.left: parent.left
                 anchors.leftMargin: vpx(30)
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: parent.hasSub ? -vpx(12) : 0
+                anchors.verticalCenterOffset: parent.hasSub ? -vpx(12) - parent.subExtra / 2 : 0
                 width: parent.hasSub ? parent.width * 0.7 : parent.width * 0.4
                 elide: Text.ElideRight
             }
             Text {
+                id: subLine
                 visible: parent.hasSub && !parent.isSection
+                wrapMode: parent.subWraps ? Text.WordWrap : Text.NoWrap
+                maximumLineCount: parent.subWraps ? 2 : 1
                 text: parent.subText
                 color: "#999"
                 font.family: globalFonts.sans

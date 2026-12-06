@@ -1043,6 +1043,25 @@ else
     echo "no qmlscene" > "$R/logs/18-gamepad-points.stdout"
 fi
 
+# -- 19. Library > Options: Update custom emulator rules (live GitHub, last of all) ---------------
+# (after every other step: it writes into ES-DE/custom_systems, and the Start over check above
+# compares ES-DE's files before and after). A twice: the second should say "up to date". It asks
+# the real GitHub, so it's shown in the summary as it went (a rate limit there is an answer too),
+# not counted as OK or FAILED.
+start 19-custom-rules "menu/settings/MetadataEditor.qml" 6
+keys Page_Down Up Up Up
+shot 19-custom-rules-before
+keys Return
+sleep 15
+shot 19-custom-rules-after
+keys Return
+sleep 10
+shot 19-custom-rules-again
+stop 19-custom-rules
+ls -la "$T/storage/ES-DE/custom_systems" "$T/storage/ES-DE/custom_systems/pegasusx-backups" > "$R/files/custom-rules-files.txt" 2>&1
+f="$(find "$CFG" "$T" -name pegasusx-custom-rules.json 2>/dev/null | head -n 1)"; [ -n "$f" ] && cp "$f" "$R/files/custom-rules-record.json"
+head -c 400 "$T/storage/ES-DE/custom_systems/es_systems.xml" > "$R/files/custom-rules-systems-head.txt" 2>/dev/null
+
 # -- summary --------------------------------------------------------------------------------------
 # the game directory as it is at the end (written along the way)
 find "$CFG/gamedirectory" "$CFG/backup" -type f 2>/dev/null | while read -r f; do
@@ -1514,6 +1533,12 @@ PY
     n="$(strip_ansi "$R/logs/16-recovery-none.stdout" | grep -c "Recovery:.*\(damaged:\|put back\|moved to\|defaults\|missing, \)")"
     echo "    third start (nothing damaged): $n fixing Recovery: lines (expected 0, and no notice: 16-recovery-none)"
     echo "    (screenshots: 16-recovery-notice, -details, -after-keep, -notice-2, -restore-picker, -none)"
+    echo
+    echo "## Library > Options: Update custom emulator rules (live GitHub, shown as it went)"
+    strip_ansi "$R/logs/19-custom-rules.stdout" 2>/dev/null | grep -E "Custom rules" | sed 's/^/    /'
+    sed 's/^/    /' "$R/files/custom-rules-files.txt" 2>/dev/null
+    sed 's/^/    record: /' "$R/files/custom-rules-record.json" 2>/dev/null
+    echo "    (screenshots: 19-custom-rules-before, -after, -again)"
     echo
     echo "## Settings > Advanced: Missing games (verify-files / show-missing-games)"
     sed 's/^/    /' "$R/files/missing-games.txt" 2>/dev/null
