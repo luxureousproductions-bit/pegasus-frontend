@@ -5,6 +5,41 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-12-06
 
+### RetroAchievements: Need another version, reachable and opened with A
+
+- **What:** on Settings > RetroAchievements, the **Need another version**
+  summary is a row the D-pad stops on (after Match my games / Check every
+  game again, before Your progress), showing "N games ›". A opens a page
+  listing every game stored as on RA with achievements but not for your
+  file, **all systems in one list**, by title: each with its system, RA's
+  title and its achievements. A on a game shows the versions RA supports
+  for it and your file's hash ("yours" marks a match), as Library >
+  a collection > Matches does: that one game's list is asked from RA
+  (Settings `raLoadHashes`). B goes back a page each time, to the row you
+  were on.
+- **Why:** the summary was an `info` row, and the main page's navigation
+  skips every `info` row (`selectable()`), so Down went from the match rows
+  straight to Your progress; the list existed only per collection.
+- **Stored results only:** the list is read from what the last match
+  stored on each game (`ra-id` > 0, `ra-achievements` > 0, `ra-version`
+  "wrong"), with Settings `raWrongVersionGames`. It never starts a match,
+  a scan or hashing. The main page's count and the list use the same check
+  (`ra_needs_other_version`, now shared by `raStatus`), Android apps left
+  out and a game in two collections once, as before.
+- **Not changed:** matching, Match my games / Check every game again
+  (what A on them does, and that they can't be cancelled from here, is
+  separate and untouched), the Matched summary (still a line to read),
+  Library's Matches page, art, the theme, the Guide.
+- **Tests:** test environment step 20 (last, the game files put back
+  after): two games stored as another version (GameCube, PlayStation) and
+  one supported (SNES); the summary is reached with Down, A lists exactly
+  the two, by title ("OK" / "FAILED" in the summary), A on one shows its
+  versions page, B, B back; checks that no match started.
+- **Files:** src/backend/model/internal/settings/Settings.{h,cpp},
+  src/frontend/menu/settings/RetroAchievementsScreen.qml,
+  tests/testenv/run.sh, CHANGELOG.md.
+- **Commit:** "RetroAchievements: Need another version list (all systems)".
+
 ### Test data fix for the Players 1 change
 
 - **What:** test_PegasusProvider's data: the Subdir Game's `players: 1`

@@ -1066,6 +1066,57 @@ ls -la "$T/storage/ES-DE/custom_systems" "$T/storage/ES-DE/custom_systems/pegasu
 f="$(find "$CFG" "$T" -name pegasusx-custom-rules.json 2>/dev/null | head -n 1)"; [ -n "$f" ] && cp "$f" "$R/files/custom-rules-record.json"
 head -c 400 "$T/storage/ES-DE/custom_systems/es_systems.xml" > "$R/files/custom-rules-systems-head.txt" 2>/dev/null
 
+# -- 20. Settings > RetroAchievements: Need another version (stored results only) ----------------
+# Two games stored as on RA but not this version (GameCube and PlayStation) and one supported
+# (SNES), as a match writes them (x-ra-*); the page then: Down from Match my games past Check
+# every game again (not pressed: it would start a match) to Need another version, A opens the
+# list (all systems), A on a game asks RA for its versions (no login here: RA's answer or an
+# error is shown), B, B back to the main page. The game files are put back afterwards.
+cp -a "$CFG" "$T/cfg-before-ra"
+python3 - "$CFG/gamedirectory" <<'PY'
+import os, sys
+base = sys.argv[1]
+fields = {
+    ("gc", "Metroid Prime"): ["x-ra-id: 1001", "x-ra-title: Metroid Prime", "x-ra-achievements: 51",
+                              "x-ra-version: wrong", "x-ra-hash: 0123456789abcdef0123456789abcdef", "x-ra-match: hash"],
+    ("psx", "Crash Bandicoot"): ["x-ra-id: 1002", "x-ra-title: Crash Bandicoot", "x-ra-achievements: 30",
+                                 "x-ra-version: wrong", "x-ra-match: name"],
+    ("snes", "The Legend of Zelda - A Link to the Past (USA)"): ["x-ra-id: 1003", "x-ra-title: A Link to the Past",
+                                 "x-ra-achievements: 40", "x-ra-version: supported", "x-ra-match: hash"],
+}
+for (folder, title), add in fields.items():
+    p = os.path.join(base, folder, "metadata.pegasus.txt")
+    lines = open(p, encoding="utf-8").read().split("\n")
+    out, inside = [], False
+    for line in lines:
+        out.append(line)
+        if line.startswith("game: "):
+            inside = line == "game: " + title
+        if inside and line.startswith("file: "):
+            out += add
+            inside = False
+    open(p, "w", encoding="utf-8").write("\n".join(out))
+PY
+start 20-ra-wrong "menu/settings/RetroAchievementsScreen.qml" 8
+shot 20-ra-main
+keys Down Down
+shot 20-ra-main-summary
+keys Return
+sleep 1
+shot 20-ra-wrong-list
+keys Return
+sleep 6
+shot 20-ra-versions
+keys Escape
+sleep 1
+shot 20-ra-wrong-back
+keys Escape
+sleep 1
+shot 20-ra-main-back
+stop 20-ra-wrong
+rm -rf "$CFG"
+mv "$T/cfg-before-ra" "$CFG"
+
 # -- summary --------------------------------------------------------------------------------------
 # the game directory as it is at the end (written along the way)
 find "$CFG/gamedirectory" "$CFG/backup" -type f 2>/dev/null | while read -r f; do
@@ -1547,6 +1598,20 @@ PY
     sed 's/^/    /' "$R/files/custom-rules-files.txt" 2>/dev/null
     sed 's/^/    record: /' "$R/files/custom-rules-record.json" 2>/dev/null
     echo "    (screenshots: 19-custom-rules-before, -after, -again)"
+    echo
+    echo "## Settings > RetroAchievements: Need another version (20-ra-*)"
+    line="$(strip_ansi "$R/logs/20-ra-wrong.stdout" 2>/dev/null | grep -m1 "Need another version: " | sed 's/^.*Need another version: //')"
+    if [ "$line" = "2 games: Crash Bandicoot (Sony PlayStation), Metroid Prime (GameCube)" ]; then
+        echo "    OK: the list has the two stored as another version, from two systems, by title: $line"
+    else
+        echo "    FAILED: the list: ${line:-not opened}"
+    fi
+    if strip_ansi "$R/logs/20-ra-wrong.stdout" 2>/dev/null | grep -qE "RetroAchievements: ([0-9]+ games|Done: )"; then
+        echo "    FAILED: a match or scan started"
+    else
+        echo "    OK: no match or scan started"
+    fi
+    echo "    (screenshots: 20-ra-main, -main-summary, -wrong-list, -versions, -wrong-back, -main-back)"
     echo
     echo "## Settings > Advanced: Missing games (verify-files / show-missing-games)"
     sed 's/^/    /' "$R/files/missing-games.txt" 2>/dev/null

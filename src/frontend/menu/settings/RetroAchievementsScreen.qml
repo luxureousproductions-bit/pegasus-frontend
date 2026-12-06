@@ -45,6 +45,48 @@ FocusScope {
     property bool loginOnly: false
     property string title: qsTr("Settings > RetroAchievements") + api.tr
 
+    // Pegasus X: Need another version (A on its row): every game the last
+    // match found on RA with achievements, but not for this file, all
+    // systems in one list ("wrong"); A on one shows the versions RA supports
+    // ("versions": that game's list asked from RA). Stored results only: no
+    // match or scan is started from here.
+    property string page: "main"    // main, wrong, versions
+    property var wrongGames: []
+    property var wrongGame: null    // the one whose versions are shown
+    property var raHashes: null     // { id, loading, list: [{ md5, name, labels }], error }
+    property int mainIndex: 1
+    property int wrongIndex: 1
+    function openWrong() {
+        mainIndex = list.currentIndex;
+        wrongGames = Internal.settings.raWrongVersionGames(api.collections);
+        var names = [];
+        for (var i = 0; i < wrongGames.length; i++)
+            names.push(wrongGames[i].title + " (" + wrongGames[i].collection + ")");
+        console.log("RetroAchievements: Need another version: " + wrongGames.length + " games: " + names.join(", "));
+        page = "wrong";
+        list.currentIndex = 1;
+    }
+    function openVersions(entry) {
+        wrongIndex = list.currentIndex;
+        wrongGame = entry;
+        var id = parseInt(raOf(entry.game, "ra-id") || "0", 10);
+        raHashes = { "id": id, "loading": true, "list": [], "error": "" };
+        page = "versions";
+        list.currentIndex = 1;  // Your version (0 is the game's title)
+        Internal.settings.raLoadHashes(entry.game);
+    }
+    // a game's ra-* field as loaded (extra["ra-id"] is a list of one)
+    function raOf(obj, key) {
+        if (!obj || !obj.extra)
+            return "";
+        var v = obj.extra[key];
+        if (v === undefined || v === null)
+            return "";
+        if (Array.isArray(v) || (typeof v === "object" && v.length !== undefined))
+            return v.length > 0 ? String(v[0]) : "";
+        return String(v);
+    }
+
     function set(key, value) {
         Internal.settings.setRaSetting(key, value);
         var next = Object.assign({}, s);
@@ -82,10 +124,19 @@ FocusScope {
             if (!!state.running !== root.running)
                 root.keepPosition(function() { root.running = !!state.running; });
         }
+        function onRaHashesReady(id, hashes, error) {
+            if (!root.raHashes || root.raHashes.id !== id)
+                return;
+            root.keepPosition(function() {
+                root.raHashes = { "id": id, "loading": false, "list": hashes, "error": error };
+            });
+        }
         function onRaFinished(result) {
             root.run = Internal.settings.raState();
             root.keepPosition(function() { root.running = false; });
             root.refreshStatus();
+            if (root.page === "wrong")
+                root.keepPosition(function() { root.wrongGames = Internal.settings.raWrongVersionGames(api.collections); });
             // (the loaded games took their fields in place: no library read needed)
             root.lastRun = result.error && !(result.matched > 0)
                 ? result.error
@@ -151,6 +202,10 @@ FocusScope {
         var st = status || {};
         if (loginOnly)
             return accountRows();
+        if (page === "wrong")
+            return wrongRows();
+        if (page === "versions")
+            return versionRows();
         out.push({ "kind": "section", "text": qsTr("Your games") + api.tr });
         out.push({ "kind": "match", "text": running ? qsTr("Stop") + api.tr : qsTr("Match my games") + api.tr,
                    "sub": " ", "value": running ? "" : (st.checked > 0 && st.checked < st.games
@@ -163,9 +218,9 @@ FocusScope {
                                 .arg(st.withAchievements || 0).arg((st.matched || 0) - (st.withAchievements || 0)).arg(st.notFound || 0).arg(st.unsupported || 0) + api.tr,
                    "ok": (st.withAchievements || 0) > 0 });
         if ((st.wrongVersion || 0) > 0)
-            out.push({ "kind": "info", "text": qsTr("Need another version") + api.tr,
-                       "value": qsTr("%1 games have achievements on RA, but RA doesn't support your file. Library > a collection > Matches lists them.").arg(st.wrongVersion) + api.tr,
-                       "warn": true });
+            out.push({ "kind": "wronglist", "text": qsTr("Need another version") + api.tr,
+                       "sub": qsTr("On RetroAchievements with achievements, but RA doesn't support your file") + api.tr,
+                       "value": (st.wrongVersion === 1 ? qsTr("1 game ›") : qsTr("%1 games ›").arg(st.wrongVersion)) + api.tr });
         out.push({ "kind": "progress", "text": qsTr("Your progress") + api.tr,
                    "value": (st.total || 0) > 0 ? qsTr("%1 of %2 achievements earned · A fetches it again").arg(st.earned).arg(st.total) + api.tr
                                                 : qsTr("fetched when your games are matched") + api.tr });
@@ -180,6 +235,49 @@ FocusScope {
                                                 : qsTr("downloaded when you match") + api.tr });
         out.push({ "kind": "section", "text": qsTr("For themes") + api.tr });
         out.push({ "kind": "info", "text": qsTr("A matched game carries ra-id, ra-title, ra-achievements, ra-points, ra-earned, ra-icon and ra-hash in game.extra; a game that isn't on RetroAchievements has ra-id 0.") + api.tr, "value": "" });
+        return out;
+    }
+
+    // Need another version: all systems, by title
+    function wrongRows() {
+        var out = [];
+        out.push({ "kind": "section", "text": qsTr("On RA, but not this version · A shows the ones RA supports") + api.tr });
+        if (wrongGames.length === 0)
+            out.push({ "kind": "info", "text": qsTr("None: every matched game with achievements is a version RA supports.") + api.tr, "value": "" });
+        for (var i = 0; i < wrongGames.length; i++) {
+            var w = wrongGames[i];
+            out.push({ "kind": "wronggame", "text": w.title, "entry": w,
+                       "sub": (w.raTitle !== "" ? w.raTitle + " · " : "") + qsTr("%1 achievements").arg(w.achievements) + api.tr,
+                       "value": w.collection });
+        }
+        return out;
+    }
+    // one game's versions RA supports (asked from RA when it's opened)
+    function versionRows() {
+        var out = [];
+        var w = wrongGame || {};
+        var yourHash = String(w.hash || "");
+        out.push({ "kind": "section", "text": w.title || "" });
+        out.push({ "kind": "verinfo", "text": qsTr("Your version") + api.tr,
+                   "sub": yourHash !== "" ? qsTr("your file's hash %1").arg(yourHash) + api.tr : "",
+                   "value": qsTr("not one RA supports: achievements won't unlock") + api.tr });
+        var rh = raHashes;
+        if (!rh || rh.loading)
+            out.push({ "kind": "verinfo", "text": qsTr("Versions RA supports") + api.tr, "value": qsTr("asking RetroAchievements...") + api.tr });
+        else if (rh.error !== "")
+            out.push({ "kind": "verinfo", "text": qsTr("Versions RA supports") + api.tr, "value": rh.error });
+        else if (rh.list.length === 0)
+            out.push({ "kind": "verinfo", "text": qsTr("Versions RA supports") + api.tr, "value": qsTr("none listed") + api.tr });
+        else {
+            out.push({ "kind": "section", "text": qsTr("Versions RA supports (%1)").arg(rh.list.length) + api.tr });
+            for (var i = 0; i < rh.list.length; i++) {
+                var hh = rh.list[i];
+                var yours = yourHash !== "" && hh.md5 === yourHash.toLowerCase();
+                out.push({ "kind": "verinfo", "text": hh.name !== "" ? hh.name : hh.md5,
+                           "sub": hh.md5,
+                           "value": (yours ? qsTr("yours · ") + api.tr : "") + (hh.labels || ""), "ok": yours });
+            }
+        }
         return out;
     }
 
@@ -210,8 +308,22 @@ FocusScope {
         else if (row.kind === "toggle") set(row.key, !s[row.key]);
         else if (row.kind === "help") helpDialog.focus = true;
         else if (row.kind === "lists") updateLists();
+        else if (row.kind === "wronglist") openWrong();
+        else if (row.kind === "wronggame") openVersions(row.entry);
+        // (verinfo: a line to read; it can be reached to scroll a long list)
     }
     function back() {
+        if (page === "versions") {
+            page = "wrong";
+            raHashes = null;
+            list.currentIndex = wrongIndex;
+            return;
+        }
+        if (page === "wrong") {
+            page = "main";
+            list.currentIndex = mainIndex;
+            return;
+        }
         if (changed)
             Internal.settings.reloadLibrary();
         root.close();
@@ -234,7 +346,9 @@ FocusScope {
     }
     ScreenHeader {
         id: header
-        text: root.title
+        text: root.page === "wrong" ? qsTr("Settings > RetroAchievements > Need another version") + api.tr
+            : root.page === "versions" ? qsTr("RetroAchievements > Need another version > %1").arg(root.wrongGame ? root.wrongGame.title : "") + api.tr
+            : root.title
         z: 2
     }
 

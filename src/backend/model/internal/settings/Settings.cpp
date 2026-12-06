@@ -3817,6 +3817,15 @@ QString ra_extra(const model::Game& game, const char* key)
     const QStringList list = v.toStringList();
     return list.isEmpty() ? v.toString() : list.first();
 }
+/// on RA with achievements, but RA doesn't support this file (from the
+/// match's stored fields: the count on the RetroAchievements page and its
+/// Need another version list both go by this)
+bool ra_needs_other_version(const model::Game& game)
+{
+    return ra_extra(game, "ra-id").toInt() > 0
+        && ra_extra(game, "ra-achievements").toInt() > 0
+        && ra_extra(game, "ra-version") == QLatin1String("wrong");
+}
 } // namespace
 
 scraper::RetroAchievements& Settings::ra()
@@ -4074,6 +4083,41 @@ QString Settings::raStart(QObject* collections, bool only_new, bool progress_onl
     return {};
 }
 
+QVariantList Settings::raWrongVersionGames(QObject* collections) const
+{
+    // the games raStatus counts as wrongVersion, all systems in one list:
+    // what the last match stored, nothing checked or asked here
+    QVariantList out;
+    const auto* const list = qobject_cast<model::ObjectListModel*>(collections);
+    QSet<QString> seen;
+    for (int i = 0; list && i < list->count(); i++) {
+        auto* const coll = qobject_cast<model::Collection*>(list->get(i));
+        if (!coll)
+            continue;
+        for (model::Game* const game : coll->gameList()->entries()) {
+            const std::vector<model::GameFile*>& files = game->filesModel()->entries();
+            if (files.empty() || files.front()->path().startsWith(QLatin1String("android:")) || seen.contains(files.front()->path()))
+                continue;
+            seen.insert(files.front()->path());
+            if (!ra_needs_other_version(*game))
+                continue;
+            out.append(QVariantMap {
+                { QStringLiteral("title"), game->title() },
+                { QStringLiteral("collection"), coll->name() },
+                { QStringLiteral("raTitle"), ra_extra(*game, "ra-title") },
+                { QStringLiteral("achievements"), ra_extra(*game, "ra-achievements").toInt() },
+                { QStringLiteral("hash"), ra_extra(*game, "ra-hash") },
+                { QStringLiteral("game"), QVariant::fromValue(static_cast<QObject*>(game)) },
+            });
+        }
+    }
+    std::sort(out.begin(), out.end(), [](const QVariant& a, const QVariant& b) {
+        return QString::localeAwareCompare(a.toMap().value(QStringLiteral("title")).toString(),
+                                           b.toMap().value(QStringLiteral("title")).toString()) < 0;
+    });
+    return out;
+}
+
 QVariantMap Settings::raStatus(QObject* collections) const
 {
     QVariantMap out;
@@ -4100,7 +4144,7 @@ QVariantMap Settings::raStatus(QObject* collections) const
             }
             matched++;
             const int n = ra_extra(*game, "ra-achievements").toInt();
-            if (n > 0 && ra_extra(*game, "ra-version") == QLatin1String("wrong"))
+            if (ra_needs_other_version(*game))
                 wrong++;
             if (n > 0) {
                 with++;

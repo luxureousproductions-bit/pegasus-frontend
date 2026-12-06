@@ -503,6 +503,10 @@ public:
     /// of the library as loaded: { games, checked, matched, withAchievements,
     /// notFound, unsupported, earned, total, lists, listsDate }
     Q_INVOKABLE QVariantMap raStatus(QObject* collections) const;
+    /// Pegasus X: the games raStatus counts as wrongVersion (on RA with
+    /// achievements, not this file), all systems, by title: [{ title,
+    /// collection, raTitle, achievements, hash, game }]. Stored results only.
+    Q_INVOKABLE QVariantList raWrongVersionGames(QObject* collections) const;
     /// a game just played: its progress again, in the background (Auto refresh)
     void raAfterGame(model::Game* game);
 
