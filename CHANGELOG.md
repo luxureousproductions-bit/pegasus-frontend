@@ -5,6 +5,21 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-12-06
 
+### Test data fix for the Players 1 change
+
+- **What:** test_PegasusProvider's data: the Subdir Game's `players: 1`
+  takes the place of a blank line instead of adding one.
+- **Why:** the previous commit's added line moved the lines below it by
+  one, and the test expects warnings at given line numbers (62 to 71), so
+  the compile check failed ("Not all expected messages were received").
+  The test is unchanged; the data keeps its line numbers.
+- **Not changed:** the app; the test's checks.
+- **Tests:** compile check (test_PegasusProvider with its line-numbered
+  warnings and the Players 1 checks).
+- **Files:** tests/backend/providers/pegasus/data/with_meta/metadata.pegasus.txt,
+  CHANGELOG.md.
+- **Commit:** "Players 1: test data keeps its line numbers".
+
 ### Metadata editor: Players 1 saves and shows again
 
 - **What:** a Players value of 1 typed in the metadata editor now shows
