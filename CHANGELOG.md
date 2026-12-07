@@ -3,6 +3,45 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-07
+
+### Power menu for themes: api.device.openPowerMenu() (accessibility service)
+
+- **What:** a theme can open Android's power menu (Power off / Restart),
+  for the Guide's Power:
+  - `api.device.powerMenuEnabled` (bool, notifies `powerMenuChanged`):
+    Pegasus X's power menu service is on. Read at start and each time
+    Pegasus X comes back to the front (eg. from Accessibility settings).
+  - `api.device.openPowerMenu()` (returns bool): with the service on,
+    opens the power menu (`performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)`)
+    and returns true. With it off, opens Android's Accessibility settings,
+    on Pegasus X's entry on Android 13+
+    (`android.settings.ACCESSIBILITY_DETAILS_SETTINGS`), else the list, and
+    returns false. Not on Android: false, a log line, nothing else.
+  - A theme checks `typeof api.device.openPowerMenu === "function"` first
+    (stock Pegasus and older Pegasus X builds have neither).
+  - The service, PowerMenuService ("Pegasus X power menu" in Accessibility
+    settings), is off until you turn it on there. It asks for no events (no
+    event types), can't read window content, no gestures, keys or other
+    flags; it only performs that one action when asked. Only the system
+    can bind it (`BIND_ACCESSIBILITY_SERVICE`). Its description says what it
+    does in plain words.
+- **Why:** turning the device off or restarting it needs root or system
+  rights; an accessibility service may show the power menu, as holding the
+  power button does, and you choose there.
+- **Not changed:** no Pegasus X screen or setting uses it; the theme and the
+  Guide aren't touched (the theme calls it). Nothing new is asked for at
+  start, no new permission in `uses-permission`.
+- **Tests:** the Android build (manifest, the service's XML and strings,
+  the Java class) and the compile check (Linux / Windows: the desktop
+  branch). Not run on a device here.
+- **Files:** src/app/platform/android/AndroidManifest.xml,
+  src/app/platform/android/src/org/pegasus_frontend/android/PowerMenuService.java (new),
+  src/app/platform/android/res/xml/power_menu_service.xml (new),
+  src/app/platform/android/res/values/strings_power_menu.xml (new),
+  src/backend/model/device/DeviceInfo.{h,cpp}, CHANGELOG.md.
+- **Commit:** "Power menu for themes: api.device.openPowerMenu()".
+
 ## 2026-12-06
 
 ### RetroAchievements: Need another version, reachable and opened with A

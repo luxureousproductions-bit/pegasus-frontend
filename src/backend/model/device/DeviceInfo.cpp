@@ -17,6 +17,8 @@
 
 #include "DeviceInfo.h"
 
+#include "Log.h"
+
 #ifdef WITH_SDL_POWER
 #include <SDL.h>
 #elif defined(Q_OS_ANDROID)
@@ -132,10 +134,37 @@ DeviceInfo::DeviceInfo(QObject* parent)
 #endif
     tick_clock();
     read_storage();
+    read_power_menu();
 
     // nothing read while Pegasus X is in the background (a game is running);
     // everything again when it's back
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, &DeviceInfo::on_app_state);
+}
+
+void DeviceInfo::read_power_menu()
+{
+#ifdef Q_OS_ANDROID
+    const bool on = QAndroidJniObject::callStaticMethod<jboolean>(
+        "org/pegasus_frontend/android/PowerMenuService", "isOn", "()Z");
+    if (on != m_power_menu) {
+        m_power_menu = on;
+        emit powerMenuChanged();
+    }
+#endif
+}
+
+bool DeviceInfo::openPowerMenu()
+{
+#ifdef Q_OS_ANDROID
+    const bool opened = QAndroidJniObject::callStaticMethod<jboolean>(
+        "org/pegasus_frontend/android/PowerMenuService", "open",
+        "(Landroid/content/Context;)Z", QtAndroid::androidContext().object());
+    read_power_menu();
+    return opened;
+#else
+    Log::info(LOGMSG("Power menu: only on Android"));
+    return false;
+#endif
 }
 
 void DeviceInfo::on_app_state(Qt::ApplicationState state)
@@ -158,6 +187,7 @@ void DeviceInfo::on_app_state(Qt::ApplicationState state)
         m_battery_poll.start(30 * 1000);
         tick_clock();
         read_storage();
+        read_power_menu();  // (back from Accessibility settings: turned on there?)
     }
     else {
 #ifdef Q_OS_ANDROID

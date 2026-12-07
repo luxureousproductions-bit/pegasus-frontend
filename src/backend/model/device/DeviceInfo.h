@@ -70,6 +70,14 @@ class DeviceInfo : public QObject {
     Q_PROPERTY(bool bluetoothConnected READ bluetoothConnected NOTIFY bluetoothChanged)  ///< anything connected
     /// [{ name, kind (audio, controller, keyboard, mouse, phone, computer, wearable, other), battery (0..100, -1: not told) }]
     Q_PROPERTY(QVariantList bluetoothDevices READ bluetoothDevices NOTIFY bluetoothChanged)
+    // the power menu (the Guide's Power): Android's own menu (Power off,
+    // Restart), through Pegasus X's accessibility service, which you turn on
+    // once in Android's Accessibility settings. powerMenuEnabled: the service
+    // is on (read again each time Pegasus X comes back to the front).
+    // openPowerMenu(): true when the menu opened; with the service off it
+    // opens Accessibility settings (on Pegasus X's entry where Android allows)
+    // and returns false. Not on Android: false, nothing happens.
+    Q_PROPERTY(bool powerMenuEnabled READ powerMenuEnabled NOTIFY powerMenuChanged)
 
 public:
     explicit DeviceInfo(QObject* parent = nullptr);
@@ -120,6 +128,9 @@ public:
     bool bluetoothEnabled() const { return m_bt_on; }
     bool bluetoothConnected() const { return !m_bt_devices.isEmpty(); }
     QVariantList bluetoothDevices() const { return m_bt_devices; }
+    bool powerMenuEnabled() const { return m_power_menu; }
+
+    Q_INVOKABLE bool openPowerMenu();
 
 signals:
     void batteryStatusChanged();
@@ -133,6 +144,7 @@ signals:
     void gamepadsChanged();
     void storageChanged();
     void bluetoothChanged();
+    void powerMenuChanged();
 
 private slots:
     void poll_battery();
@@ -166,7 +178,9 @@ private:
     QVariantList m_storage;
     bool m_bt_on = false;
     QVariantList m_bt_devices;
+    bool m_power_menu = false;
 
+    void read_power_menu();
     void poll_status();
     void tick_clock();
     void read_storage();
