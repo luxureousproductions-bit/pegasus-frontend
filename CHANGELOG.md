@@ -5,6 +5,30 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-12-08
 
+### Home button: only a press with Pegasus X in front reaches the theme
+
+- **What:** `api.device.homeButtonPressed()` now comes only for a Home
+  press while Pegasus X is already the app in front. The press that brings
+  Pegasus X back from a game or another app (Android settings too) only
+  brings it back: no signal, so the theme's Guide stays as it was (with XBSX
+  379, closed). Pressed again in Pegasus X: the signal (379: the Guide
+  opens; again: it closes).
+- **Why:** 2306 sent it for both, so coming back from a game with Home
+  opened the Guide.
+- **How:** in `MainActivity.onNewIntent` (Home's ACTION_MAIN +
+  CATEGORY_HOME, as before), "already in front" is: the window has the focus
+  and the intent isn't flagged `FLAG_ACTIVITY_BROUGHT_TO_FRONT`, as Android's
+  own launcher (Launcher3) tells them apart. A press with the notification
+  shade or a system dialog over Pegasus X (no window focus) isn't passed on
+  either. The log says which it was.
+- **Not changed:** `homeButtonSupported`, what Home does (Pegasus X comes to
+  the front), startup, resume, screen on (still never sent), the Guide
+  button, the power menu service, the theme. No permission, no key events.
+- **Tests:** the Android build and the compile check. Not run on a device.
+- **Files:** src/app/platform/android/src/org/pegasus_frontend/android/MainActivity.java,
+  src/backend/model/device/DeviceInfo.h (its comment), CHANGELOG.md.
+- **Commit:** "Home button: only a press with Pegasus X in front reaches the theme".
+
 ### Home button for themes: api.device.homeButtonPressed (default home app)
 
 - **What:** with Pegasus X as the default home app, pressing the device's

@@ -79,12 +79,15 @@ public class MainActivity extends org.qtproject.qt5.android.bindings.QtActivity 
 
     // Pegasus X: the device's Home button, as the default home app. Android
     // sends the home app ACTION_MAIN + CATEGORY_HOME for it, to onNewIntent
-    // when Pegasus X is already open (singleTop): pressed with Pegasus X in
-    // front, or with something else in front (then it also brings Pegasus X
-    // forward, FLAG_ACTIVITY_BROUGHT_TO_FRONT). Only that intent counts: the
-    // first start (onCreate), coming back to the front (onStart / onResume),
-    // the screen turning on, never come here. DeviceInfo (api.device's
-    // homeButtonPressed) registers nativeHomePressed at startup.
+    // when Pegasus X is already open (singleTop). Only a press while Pegasus X
+    // is already the app in front counts (api.device.homeButtonPressed: the
+    // theme's Guide): its window has the focus, and the intent isn't the one
+    // that brings it forward (FLAG_ACTIVITY_BROUGHT_TO_FRONT), as Android's
+    // own launcher tells them apart. The press that brings Pegasus X back
+    // from a game or another app only brings it back. The first start
+    // (onCreate), coming back to the front (onStart / onResume) and the
+    // screen turning on never come here. DeviceInfo registers
+    // nativeHomePressed at startup.
     private static native void nativeHomePressed();
 
     @Override
@@ -94,8 +97,12 @@ public class MainActivity extends org.qtproject.qt5.android.bindings.QtActivity 
             || !intent.hasCategory(Intent.CATEGORY_HOME))
             return;
         final boolean broughtForward = (intent.getFlags() & Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) != 0;
-        android.util.Log.i("PegasusX", "Home button: pressed"
-            + (broughtForward ? " (Pegasus X brought to the front)" : " (Pegasus X already in front)"));
+        final boolean inFront = hasWindowFocus() && !broughtForward;
+        if (!inFront) {
+            android.util.Log.i("PegasusX", "Home button: Pegasus X brought back to the front (not passed on)");
+            return;
+        }
+        android.util.Log.i("PegasusX", "Home button: pressed with Pegasus X in front");
         try {
             nativeHomePressed();
         }

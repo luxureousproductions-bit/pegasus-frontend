@@ -79,10 +79,10 @@ class DeviceInfo : public QObject {
     // and returns false. Not on Android: false, nothing happens.
     Q_PROPERTY(bool powerMenuEnabled READ powerMenuEnabled NOTIFY powerMenuChanged)
     // the device's Home button (Pegasus X as the default home app): Android
-    // sends the home app its Home intent, and homeButtonPressed() comes then
-    // (with Pegasus X in front, and with something else in front, which the
-    // same press also brings Pegasus X forward from). Not on the first start,
-    // coming back to the front, or the screen turning on. homeButtonSupported:
+    // sends the home app its Home intent; homeButtonPressed() comes only for
+    // a press while Pegasus X is already the app in front (not for the press
+    // that brings it back from a game or another app). Not on the first
+    // start, coming back to the front, or the screen turning on. homeButtonSupported:
     // Pegasus X is the default home app (read again each time it comes back
     // to the front); not on Android: false, and the signal never comes.
     Q_PROPERTY(bool homeButtonSupported READ homeButtonSupported NOTIFY homeButtonChanged)
