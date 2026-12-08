@@ -78,9 +78,18 @@ class DeviceInfo : public QObject {
     // opens Accessibility settings (on Pegasus X's entry where Android allows)
     // and returns false. Not on Android: false, nothing happens.
     Q_PROPERTY(bool powerMenuEnabled READ powerMenuEnabled NOTIFY powerMenuChanged)
+    // the device's Home button (Pegasus X as the default home app): Android
+    // sends the home app its Home intent, and homeButtonPressed() comes then
+    // (with Pegasus X in front, and with something else in front, which the
+    // same press also brings Pegasus X forward from). Not on the first start,
+    // coming back to the front, or the screen turning on. homeButtonSupported:
+    // Pegasus X is the default home app (read again each time it comes back
+    // to the front); not on Android: false, and the signal never comes.
+    Q_PROPERTY(bool homeButtonSupported READ homeButtonSupported NOTIFY homeButtonChanged)
 
 public:
     explicit DeviceInfo(QObject* parent = nullptr);
+    ~DeviceInfo() override;
 
     enum class BatteryStatus {
         Unknown,
@@ -129,6 +138,7 @@ public:
     bool bluetoothConnected() const { return !m_bt_devices.isEmpty(); }
     QVariantList bluetoothDevices() const { return m_bt_devices; }
     bool powerMenuEnabled() const { return m_power_menu; }
+    bool homeButtonSupported() const { return m_home_button; }
 
     Q_INVOKABLE bool openPowerMenu();
 
@@ -145,6 +155,8 @@ signals:
     void storageChanged();
     void bluetoothChanged();
     void powerMenuChanged();
+    void homeButtonChanged();
+    void homeButtonPressed();
 
 private slots:
     void poll_battery();
@@ -179,8 +191,10 @@ private:
     bool m_bt_on = false;
     QVariantList m_bt_devices;
     bool m_power_menu = false;
+    bool m_home_button = false;
 
     void read_power_menu();
+    void read_home_button();
     void poll_status();
     void tick_clock();
     void read_storage();

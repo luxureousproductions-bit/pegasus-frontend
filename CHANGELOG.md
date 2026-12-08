@@ -3,6 +3,45 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-08
+
+### Home button for themes: api.device.homeButtonPressed (default home app)
+
+- **What:** with Pegasus X as the default home app, pressing the device's
+  Home button now reaches the theme, so it can open its Guide:
+  - `api.device.homeButtonPressed()`: a signal, once for each Home press.
+  - `api.device.homeButtonSupported` (bool, notifies
+    `homeButtonChanged`): Pegasus X is the default home app, so Home presses
+    can come. Read at start and each time Pegasus X comes back to the front
+    (eg. after changing the default home app in Android settings). Not on
+    Android: false, and the signal never comes.
+  - A theme checks `api.device.homeButtonSupported !== undefined` first
+    (stock Pegasus and older builds have neither).
+- **How it's told apart:** Android's launcher route, not key events. For
+  Home, Android sends the default home app an `ACTION_MAIN` +
+  `CATEGORY_HOME` intent; Pegasus X's activity is `singleTop`, so when it's
+  already open that intent comes to `MainActivity.onNewIntent`, which now
+  checks for exactly that action and category (Qt's own `onNewIntent` runs
+  first, as before) and calls DeviceInfo (`nativeHomePressed`, registered at
+  startup), which sends the signal on Qt's thread. The first start
+  (`onCreate`'s intent), coming back to the front (from a game, Android
+  settings, Recents), resuming and the screen turning on bring no new intent,
+  so nothing is sent. Home pressed while a game or another app is in front
+  brings Pegasus X forward and sends it too (Android delivers the same
+  intent, flagged `FLAG_ACTIVITY_BROUGHT_TO_FRONT`; logged, not passed on).
+  An app that opens the home screen with that intent itself counts the same.
+- **Not changed:** the manifest (the activity already had MAIN / LAUNCHER /
+  LEANBACK_LAUNCHER / HOME / DEFAULT and `singleTop`), what Home does (Pegasus
+  X still comes to the front), startup, resume, restart after an update. When
+  Pegasus X isn't the default home app, Android doesn't send it Home intents:
+  nothing changes. No permission, no key monitoring, the power menu service
+  untouched. The theme isn't changed (it connects to the signal).
+- **Tests:** the Android build (Java, JNI registration) and the compile check
+  (the desktop branch: nothing happens). Not run on a device here.
+- **Files:** src/app/platform/android/src/org/pegasus_frontend/android/MainActivity.java,
+  src/backend/model/device/DeviceInfo.{h,cpp}, CHANGELOG.md.
+- **Commit:** "Home button for themes: api.device.homeButtonPressed".
+
 ## 2026-12-07
 
 ### Power menu for themes: api.device.openPowerMenu() (accessibility service)

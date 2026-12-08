@@ -77,6 +77,33 @@ public class MainActivity extends org.qtproject.qt5.android.bindings.QtActivity 
     private static int m_icon_density;
 
 
+    // Pegasus X: the device's Home button, as the default home app. Android
+    // sends the home app ACTION_MAIN + CATEGORY_HOME for it, to onNewIntent
+    // when Pegasus X is already open (singleTop): pressed with Pegasus X in
+    // front, or with something else in front (then it also brings Pegasus X
+    // forward, FLAG_ACTIVITY_BROUGHT_TO_FRONT). Only that intent counts: the
+    // first start (onCreate), coming back to the front (onStart / onResume),
+    // the screen turning on, never come here. DeviceInfo (api.device's
+    // homeButtonPressed) registers nativeHomePressed at startup.
+    private static native void nativeHomePressed();
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);  // (Qt's own handling, as before)
+        if (intent == null || !Intent.ACTION_MAIN.equals(intent.getAction())
+            || !intent.hasCategory(Intent.CATEGORY_HOME))
+            return;
+        final boolean broughtForward = (intent.getFlags() & Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT) != 0;
+        android.util.Log.i("PegasusX", "Home button: pressed"
+            + (broughtForward ? " (Pegasus X brought to the front)" : " (Pegasus X already in front)"));
+        try {
+            nativeHomePressed();
+        }
+        catch (UnsatisfiedLinkError e) {
+            // not registered (yet): nothing listens
+        }
+    }
+
     @Override
     protected void onStart() {
         super.onStart();

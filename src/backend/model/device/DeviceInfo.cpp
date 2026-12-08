@@ -29,6 +29,7 @@
 
 #include <QDir>
 #include <QGuiApplication>
+#include <atomic>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -37,6 +38,7 @@
 #include <QSysInfo>
 #ifdef Q_OS_ANDROID
 #include "platform/AndroidHelpers.h"
+#include <QtAndroidExtras/QAndroidJniEnvironment>
 #include <QtAndroidExtras/QAndroidJniObject>
 #include <QtAndroidExtras/QtAndroid>
 #endif
@@ -105,6 +107,52 @@ model::DeviceInfo::BatteryInfo query_battery()
 } // namespace
 
 
+#ifdef Q_OS_ANDROID
+namespace {
+// Pegasus X: MainActivity.java's onNewIntent calls this for a Home intent, on
+// Android's main thread; the signal goes out on Qt's, queued
+std::atomic<model::DeviceInfo*> g_device { nullptr };
+
+void JNICALL native_home_pressed(JNIEnv*, jclass)
+{
+    model::DeviceInfo* const device = g_device.load();
+    if (device) {
+        QMetaObject::invokeMethod(device, [device]{
+            Log::info(LOGMSG("Home button: pressed"));
+            emit device->homeButtonPressed();
+        }, Qt::QueuedConnection);
+    }
+}
+
+void register_home_button(model::DeviceInfo* device)
+{
+    g_device.store(device);
+    static bool done = false;
+    if (done)
+        return;
+    done = true;
+    const JNINativeMethod methods[] {
+        { "nativeHomePressed", "()V", reinterpret_cast<void*>(native_home_pressed) },
+    };
+    // MainActivity's class, from the running activity (Qt 5 has no findClass)
+    const QAndroidJniObject activity = QtAndroid::androidActivity();
+    QAndroidJniEnvironment env;
+    if (!activity.isValid()) {
+        env->ExceptionClear();
+        Log::warning(LOGMSG("Home button: not available (no activity)"));
+        return;
+    }
+    const jclass cls = env->GetObjectClass(activity.object<jobject>());
+    if (env->RegisterNatives(cls, methods, sizeof(methods) / sizeof(methods[0])) < 0) {
+        env->ExceptionClear();
+        Log::warning(LOGMSG("Home button: not available (RegisterNatives failed)"));
+    }
+    env->DeleteLocalRef(cls);
+}
+} // namespace
+#endif
+
+
 namespace model {
 DeviceInfo::DeviceInfo(QObject* parent)
     : QObject(parent)
@@ -135,6 +183,10 @@ DeviceInfo::DeviceInfo(QObject* parent)
     tick_clock();
     read_storage();
     read_power_menu();
+    read_home_button();
+#ifdef Q_OS_ANDROID
+    register_home_button(this);
+#endif
 
     // nothing read while Pegasus X is in the background (a game is running);
     // everything again when it's back
@@ -149,6 +201,27 @@ void DeviceInfo::read_power_menu()
     if (on != m_power_menu) {
         m_power_menu = on;
         emit powerMenuChanged();
+    }
+#endif
+}
+
+DeviceInfo::~DeviceInfo()
+{
+#ifdef Q_OS_ANDROID
+    model::DeviceInfo* self = this;
+    g_device.compare_exchange_strong(self, nullptr);  // (no Home press to a gone one)
+#endif
+}
+
+void DeviceInfo::read_home_button()
+{
+#ifdef Q_OS_ANDROID
+    const bool home = QAndroidJniObject::callStaticMethod<jboolean>(
+        "org/pegasus_frontend/android/RestartActivity", "isDefaultHome",
+        "(Landroid/content/Context;)Z", QtAndroid::androidContext().object());
+    if (home != m_home_button) {
+        m_home_button = home;
+        emit homeButtonChanged();
     }
 #endif
 }
@@ -188,6 +261,7 @@ void DeviceInfo::on_app_state(Qt::ApplicationState state)
         tick_clock();
         read_storage();
         read_power_menu();  // (back from Accessibility settings: turned on there?)
+        read_home_button(); // (back from Android settings: the default home app changed?)
     }
     else {
 #ifdef Q_OS_ANDROID
