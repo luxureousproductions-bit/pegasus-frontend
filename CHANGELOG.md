@@ -3,6 +3,52 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-09
+
+### No blue box around text fields: Qt's QtEditText patched in the Android build
+
+- **What:** every APK the Android workflow builds now has Qt's `QtEditText`
+  (the invisible native view Qt puts over a text field, such as the search
+  box, so Android's keyboard can type into it) with Android 8+'s default
+  focus highlight off from the moment it's made. Brought in from upstream
+  PR #1187 (mmatyas/pegasus-frontend), adapted to Pegasus X's build.
+- **Why:** Qt 5.15.10 moves that view over the text field and gives it
+  focus when the keyboard comes up, and doesn't take the focus back when
+  the keyboard goes, so Android kept drawing its focus highlight (the "blue
+  box") where the field was. Pegasus X already turned that highlight off
+  from MainActivity since 2026-10-19 (a focus listener on every view, as it
+  gets focus); with the patch, QtEditText never has it, so it can't show
+  for a moment before the listener runs, and it doesn't depend on the
+  listener.
+- **How:** a new workflow step, "Patch Qt Android focus highlight", right
+  after Install Qt (the same Qt 5.15.10 download upstream uses): it
+  downloads Qt's own `QtEditText.java` for 5.15.10 (qtbase tag
+  `v5.15.10-lts-lgpl`), applies `etc/patches/qt-5.15.10-android-disable-focus-highlight.patch`
+  (two lines in its constructor: `setDefaultFocusHighlightEnabled(false)` on
+  API 26+), compiles it with the workflow's JDK 17 for Java 8 against Qt's
+  `QtAndroid.jar` and the android-30 `android.jar` (the platform the APK is
+  packaged for; else the newest installed), puts the class back into
+  `QtAndroid.jar`, and checks with `javap` that the call is in it. The build
+  then packages that jar into both APKs (armeabi-v7a, arm64-v8a) as before.
+  If the download, the patch, the compile or the check fails, the build
+  stops, so no APK goes out without it. Differences from upstream: the
+  patch file is generated from the real 5.15.10 source and applies exactly
+  (upstream's hunk header is one line off and only applies through
+  `patch`'s fuzz); android-30 first; `-nowarn`; a notice in the run summary.
+- **Not changed:** typing, the keyboard, focus moving into and out of text
+  fields, the theme's own focus look, MainActivity's listener (kept), the
+  app's code, art, launch commands, keyboard / mouse / touch handling,
+  performance (nothing runs at runtime that didn't before). Desktop and
+  other platforms: not affected (the step is Android-only).
+- **Tests:** the patch file applied to Qt's real 5.15.10 `QtEditText.java`
+  here: no fuzz, the result has exactly the two lines added. The Android
+  workflow's own `javap` check (the call is in the jar) and both APK builds.
+  Not run on a device.
+- **Files:** .github/workflows/android.yml,
+  etc/patches/qt-5.15.10-android-disable-focus-highlight.patch (new),
+  CHANGELOG.md.
+- **Commit:** "No blue box around text fields: Qt's QtEditText patched in the Android build".
+
 ## 2026-12-08
 
 ### Home button: only a press with Pegasus X in front reaches the theme
