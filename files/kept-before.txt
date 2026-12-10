@@ -1,0 +1,39 @@
+0da0b97da5717ed3ccdd8341c7bea15e  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/physicalmedia/Super Mario World (USA).png
+0dfb4b3de06a7b30d61e1d54e3ad17f5  /home/runner/work/_temp/px/MyGames/Nintendo 64/Mario Kart 64 (USA).z64
+10354d960fc6eca2c53f05a43c5295d9  /home/runner/work/_temp/px/MyGames/psx/Extra/Ape Escape (USA).chd
+158f438150125aacfa21280c78021bfe  /home/runner/work/_temp/px/storage/ES-DE/gamelists/snes/gamelist.xml
+173deece97e939f2b8d83420c6b314e0  /home/runner/work/_temp/px/MyGames/Nintendo 64/Star Fox 64 (USA).z64
+1753f768b88998c0f1b5c34f77ba3f31  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/covers/Super Mario World (USA).png
+1bc418acc30ca48164821a1e9cceb085  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/Star Fox 64 (USA)/screenshot.png
+2058a2e3166e8b78c83671d35afd902e  /home/runner/work/_temp/px/MyGames/psx/skraper/box2d/Crash Bandicoot (USA).zip
+345a3a05db3cc549f3d87c145498fb2f  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/3D Boxes/Mario Kart 64 (USA).png
+3ba1e8cbaeb6b6c74b01b42655eb965a  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/covers/Mario Kart 64 (USA).png
+43bb17b882f70cc99f011fe60d78e936  /home/runner/work/_temp/px/storage/ROMs/snes/Super Mario World (USA).sfc
+60da1ba62efec06bfb964c299386ab4e  /home/runner/work/_temp/px/PXFolder/themes/OtherTheme/theme.qml
+60da1ba62efec06bfb964c299386ab4e  /home/runner/work/_temp/px/home/.config/pegasus-frontend/themes/FakeXBSX/theme.qml
+62f44570cabf25b23ba86cbfcb1fa6d8  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 2).bin
+676e5d746df2203eb47de5538e64efe5  /home/runner/work/_temp/px/MyGames/psx/Crash Bandicoot (USA).chd
+6f01a9df95269cec4fd6b7dc35034a15  /home/runner/work/_temp/px/storage/ROMs/gba/Metroid Fusion (USA).gba
+75ccd6f8c005240752b02658f737c3cb  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA).m3u
+77fbe29ff5f4f22262de8bc5a9b73757  /home/runner/work/_temp/px/MyGames/switch/Stray Package.nup
+7eb85dc06e110d57324af088d61823bd  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/screenshots/Super Mario World (USA).png
+7f9620e5094c490cd182b0207b3fb28b  /home/runner/work/_temp/px/storage/ROMs/snes/The Legend of Zelda - A Link to the Past (USA).sfc
+86a3af8f630a16d591eee8fd970b484e  /home/runner/work/_temp/px/MyGames/psx/gamelist.xml
+8dbda86ffa4cf4f1e137edf625591368  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/wheel/Mario Kart 64 (USA).png
+8dbda86ffa4cf4f1e137edf625591368  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/marquees/Super Mario World (USA).png
+9366e3faad64dd569cd734fc3d786fec  /home/runner/work/_temp/px/MyGames/psx/media/Crash Bandicoot (USA).zip
+a2adb5f488c0a8f0dcdd826b408774d5  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/screenshot/Mario Kart 64 (USA).png
+a3a514b598fac130683591cfa824cdcd  /home/runner/work/_temp/px/storage/ES-DE/settings/es_settings.xml
+a42ff41289816d2be0fed74adb98be36  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 2).cue
+acde1337f5fc155b9c43349b702a758c  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/3dboxes/Super Mario World (USA).png
+ada1b58353de4f6a7bcb89749f5cd563  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/screenshots/Chrono Trigger (USA).png
+c20e4cadb22a9940811171c21f086ae2  /home/runner/work/_temp/px/outside.txt
+c4b2736098405be97a9f858fc87cd095  /home/runner/work/_temp/px/MyGames/switch/Super Mario Odyssey.nsp
+cad8266ab8be624c868918598056d717  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 1).cue
+ccbcbc91b36aaf2c79603a01ca378f3d  /home/runner/work/_temp/px/storage/ROMs/snes/Chrono Trigger (USA).sfc
+dfb93a78a7b4f71064b77c0415db2bcd  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 1).bin
+e9266db9e43b3237bf1ce0cb0bf38b90  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/Star Fox 64 (USA)/boxFront.png
+e9e7591bf99b480834175ee0831c43b2  /home/runner/work/_temp/px/storage/ROMs/metadata.pegasus.txt
+f71dc549cfb016ed21c7a57dafb45e6a  /home/runner/work/_temp/px/MyGames/switch2/Donkey Kong Bananza.nup
+f814d51048edb505fd1b240b11fb29d8  /home/runner/work/_temp/px/MyGames/psx/media/crash.png
+faf33c20f856c9db086ef7ae1ea9ecdd  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/fanart/Mario Kart 64 (USA).png

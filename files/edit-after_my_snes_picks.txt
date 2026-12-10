@@ -1,0 +1,16 @@
+# Pegasus X game directory: My SNES picks
+# Made from your library on 2026-12-10T04:22:41.
+# Pegasus X writes here (imports, Settings > Library, the scraper).
+
+collection: My SNES picks
+shortname: my snes picks
+
+game: Chrono Trigger Edited
+file: /home/runner/work/_temp/px/storage/ROMs/snes/Chrono Trigger (USA).sfc
+genre: Role-playing
+  Time travel
+players: 3
+description: Written in my own metadata file: it wins over the ES-DE import.
+assets.screenshot: /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/screenshots/Chrono Trigger (USA).png
+assets.steam: /home/runner/work/_temp/px/home/.config/pegasus-frontend/downloaded_media/my snes picks/miximages/Chrono Trigger (USA).png
+

@@ -1,0 +1,4 @@
+total 12
+-rw-r--r-- 1 runner runner  110 Dec 10 04:34 2026-12-10_04-34-47 pegasusx-hidden.json
+-rw-r--r-- 1 runner runner 3000 Dec 10 04:34 2026-12-10_04-34-47 settings.txt
+-rw-r--r-- 1 runner runner 2000 Dec 10 04:35 2026-12-10_04-35-07 pegasusx.ini

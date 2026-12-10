@@ -1,0 +1,12 @@
+[
+  { "title": "Chrono Trigger (my own file)", "coll": "Nintendo SNES (Super Nintendo)",
+    "changes": { "title": "Chrono Trigger Edited", "genre": ["Role-playing", "Time travel"], "players": "3" } },
+  { "title": "Super Mario World", "coll": "Nintendo SNES (Super Nintendo)", "file": "/storage/ROMs/snes/",
+    "changes": { "title": "Super Mario World Edited", "genre": ["Platform", "Edited genre"], "players": "4" } },
+  { "title": "The Legend of Zelda - A Link to the Past (USA)", "coll": "Nintendo SNES (Super Nintendo)",
+    "changes": { "players": "2" } },
+  { "title": "Metroid Fusion (USA)", "coll": "Nintendo Game Boy Advance",
+    "changes": { "players": "1" } },
+  { "title": "Super Mario Odyssey", "coll": "Nintendo Switch",
+    "changes": { "players": "1" } }
+]

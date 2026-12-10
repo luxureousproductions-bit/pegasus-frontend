@@ -1,0 +1,15 @@
+Ape Escape (USA) | genre:  | players: 1 | file: /home/runner/work/_temp/px/MyGames/psx/Extra/Ape Escape (USA).chd | in: Sony PlayStation | players set: no
+Chrono Trigger (my own file) | genre: Picks genre | players: 2 | file: /home/runner/work/_temp/px/storage/ROMs/snes/Chrono Trigger (USA).sfc | in: My SNES picks, Nintendo SNES (Super Nintendo) | players set: yes
+Crash Bandicoot | genre: Platformer | players: 1 | file: /home/runner/work/_temp/px/MyGames/psx/Crash Bandicoot (USA).chd | in: Sony PlayStation | players set: no
+Donkey Kong Bananza | genre: Adventure, Platform | players: 2 | file: /home/runner/work/_temp/px/MyGames/switch2/Donkey Kong Bananza.nup | in: Nintendo Switch 2 | players set: yes
+Drift Racer | genre:  | players: 1 | file: android:com.test.drift | in: Android | players set: no
+Final Fantasy VII (USA) | genre:  | players: 1 | file: /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA).m3u | in: Sony PlayStation | players set: no
+Mario Kart 64 (USA) | genre:  | players: 1 | file: /home/runner/work/_temp/px/MyGames/Nintendo 64/Mario Kart 64 (USA).z64 | in: Nintendo 64 | players set: no
+Metroid Fusion (USA) | genre:  | players: 1 | file: /home/runner/work/_temp/px/storage/ROMs/gba/Metroid Fusion (USA).gba | in: Nintendo Game Boy Advance | players set: no
+Metroid Prime | genre: Shoot'em Up | players: 1 | file: /home/runner/work/_temp/px/Pegasus/gamecube/Metroid Prime (USA).iso | in: GameCube | players set: no
+Notes | genre: Application | players: 1 | file: android:com.test.notes | in: Android | players set: no
+Star Fox 64 (USA) | genre:  | players: 1 | file: /home/runner/work/_temp/px/MyGames/Nintendo 64/Star Fox 64 (USA).z64 | in: Nintendo 64 | players set: no
+Super Mario Odyssey | genre:  | players: 1 | file: /home/runner/work/_temp/px/MyGames/switch/Super Mario Odyssey.nsp | in: Nintendo Switch | players set: no
+Super Mario World | genre: Platform | players: 2 | file: /home/runner/work/_temp/px/storage/ROMs/snes/Super Mario World (USA).sfc | in: Nintendo SNES (Super Nintendo) | players set: yes
+The Legend of Zelda - A Link to the Past (USA) | genre: Action | players: 1 | file: /home/runner/work/_temp/px/storage/ROMs/snes/The Legend of Zelda - A Link to the Past (USA).sfc | in: Nintendo SNES (Super Nintendo) | players set: no
+Wind Waker (USA) | genre: Shoot'em Up | players: 1 | file: /home/runner/work/_temp/px/Pegasus/gamecube/Wind Waker (USA).iso | in: GameCube | players set: no

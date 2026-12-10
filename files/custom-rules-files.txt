@@ -1,0 +1,7 @@
+ls: cannot access '/home/runner/work/_temp/px/storage/ES-DE/custom_systems/pegasusx-backups': No such file or directory
+/home/runner/work/_temp/px/storage/ES-DE/custom_systems:
+total 64
+drwxr-xr-x 2 runner runner  4096 Dec 10 04:38 .
+drwxr-xr-x 6 runner runner  4096 Dec 10 04:38 ..
+-rw-r--r-- 1 runner runner  8376 Dec 10 04:38 es_find_rules.xml
+-rw-r--r-- 1 runner runner 43749 Dec 10 04:38 es_systems.xml
