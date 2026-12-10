@@ -119,7 +119,7 @@ void JNICALL native_home_pressed(JNIEnv*, jclass)
     if (device) {
         QMetaObject::invokeMethod(device, [device]{
             Log::info(LOGMSG("Home button: pressed"));
-            emit device->homeButtonPressed();
+            emit device->homeButtonRequested();  // main.qml routes it (deliverHomeButton)
         }, Qt::QueuedConnection);
     }
 }
@@ -211,6 +211,14 @@ DeviceInfo::~DeviceInfo()
     model::DeviceInfo* self = this;
     g_device.compare_exchange_strong(self, nullptr);  // (no Home press to a gone one)
 #endif
+}
+
+void DeviceInfo::deliverHomeButton(bool closedMenu)
+{
+    if (closedMenu)
+        emit homeButtonClosedMenu();
+    else
+        emit homeButtonPressed();
 }
 
 void DeviceInfo::read_home_button()

@@ -3,6 +3,47 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-10
+
+### Home button: closes Pegasus X's menu first, then the theme shows its Home
+
+- **What:** a Home press while Pegasus X's own menu is open (the main menu,
+  Settings, any screen or dialog in it, or a Shutdown / Restart dialog opened
+  from it) now closes all of it and gives the focus back to the theme, and the
+  theme gets `api.device.homeButtonClosedMenu()` (new) instead of
+  `homeButtonPressed()`, so it can show its Home page with the Guide closed.
+  Nothing is saved that wasn't: settings are saved as they're changed and
+  edits as they're confirmed; an open screen or dialog is just dropped (no
+  screen saves anything as it closes). With the theme in front, Home still
+  sends `homeButtonPressed()` (its Guide), and from a game or another app it
+  still only brings Pegasus X back. With another Pegasus X screen over the
+  theme (first-start setup, the splash, the recovery notice, the update
+  prompt, the multi-file picker, a message), the press is left alone: it
+  isn't sent to the theme behind it.
+- **Why:** 2308: Home with Settings open reached the theme as "open Guide"
+  while Pegasus X's menu stayed open over it; the menu was only closed later
+  (B), and the theme came back with its focus and prompts gone.
+- **How:** DeviceInfo now sends a Home press to main.qml first
+  (`homeButtonRequested`, for Pegasus X itself, not themes); main.qml closes
+  the menu with its own `closeAll()` (as after Reload all games), or passes
+  the press on with `api.device.deliverHomeButton()`: `homeButtonPressed()`,
+  or `homeButtonClosedMenu()` after closing the menu.
+- **Not changed:** when a press counts (only with Pegasus X already in
+  front), `homeButtonSupported`, the Guide button, Power and the power menu
+  service, the search keyboard, the theme. Stock Pegasus: no such signals.
+- **Tests:** a local desktop build of this tree with a test-only trigger (not
+  committed) and a test theme that counts both signals, with screenshots:
+  Home from the main menu, Settings, a Settings screen (Game directory), a
+  dialog in one (Advanced > Pegasus X folder: nothing changed), the Shutdown
+  dialog from the menu (not confirmed): each time the menu closed, the theme
+  had the focus back and got `homeButtonClosedMenu()` only; with the theme in
+  front, two presses: `homeButtonPressed()` twice; over setup and the update
+  prompt: left alone; the menu opens as before afterwards. The Android
+  build, the compile check and the test environment. Not run on a device.
+- **Files:** src/backend/model/device/DeviceInfo.{h,cpp}, src/frontend/main.qml,
+  CHANGELOG.md.
+- **Commit:** "Home button: closes Pegasus X's menu first, then the theme shows its Home".
+
 ## 2026-12-09
 
 ### No blue box around text fields: Qt's QtEditText patched in the Android build

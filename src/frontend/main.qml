@@ -521,6 +521,40 @@ Window {
         interval: 300
         onTriggered: romRefresh.tryReload()
     }
+    // Pegasus X: the device's Home button (DeviceInfo; a press while Pegasus X
+    // is already in front). Pegasus X's own screens go first:
+    // - its menu (Settings, any screen or dialog in it), or a power dialog
+    //   opened from it: all of it closes (nothing saved that wasn't: screens
+    //   save as you confirm, an open one is just dropped), the theme gets the
+    //   focus back, and homeButtonClosedMenu() for it to show its Home;
+    // - the theme in front: homeButtonPressed() (its Guide);
+    // - another Pegasus X screen over the theme (setup, the splash, a notice,
+    //   the update prompt, the file picker, a message): left as it is, the
+    //   theme behind it isn't told.
+    Connections {
+        target: api.device
+        ignoreUnknownSignals: true
+        function onHomeButtonRequested() {
+            if (powerDialog.focus && mainMenu.focus) {
+                powerDialog.source = "";
+                content.focus = true;
+            }
+            if (content.focus && mainMenu.focus && mainMenu.item) {
+                console.log("Home button: Pegasus X's menu closed, the theme shows its Home");
+                mainMenu.item.closeAll();  // (its close: the theme gets the focus)
+                if (!theme.focus)
+                    theme.focus = true;
+                api.device.deliverHomeButton(true);
+                return;
+            }
+            if (content.focus && theme.focus && theme.item) {
+                api.device.deliverHomeButton(false);
+                return;
+            }
+            console.log("Home button: a Pegasus X screen is open over the theme, left as it is");
+        }
+    }
+
     // Pegasus X: "Reload all games" lands on the theme (its home screen), the
     // menu closed; other reloads from the settings give the menu back
     Connections {

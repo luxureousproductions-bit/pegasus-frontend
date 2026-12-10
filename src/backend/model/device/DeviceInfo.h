@@ -79,10 +79,14 @@ class DeviceInfo : public QObject {
     // and returns false. Not on Android: false, nothing happens.
     Q_PROPERTY(bool powerMenuEnabled READ powerMenuEnabled NOTIFY powerMenuChanged)
     // the device's Home button (Pegasus X as the default home app): Android
-    // sends the home app its Home intent; homeButtonPressed() comes only for
-    // a press while Pegasus X is already the app in front (not for the press
-    // that brings it back from a game or another app). Not on the first
-    // start, coming back to the front, or the screen turning on. homeButtonSupported:
+    // sends the home app its Home intent; only a press while Pegasus X is
+    // already the app in front counts (not the press that brings it back from
+    // a game or another app; not the first start, coming back to the front,
+    // or the screen turning on). Pegasus X's own screens go first (main.qml,
+    // homeButtonRequested): with its menu open (Settings, any screen or dialog
+    // in it), the press closes all of it and homeButtonClosedMenu() comes, for
+    // the theme to show its Home (Guide closed); with the theme in front,
+    // homeButtonPressed() (the theme's Guide). homeButtonSupported:
     // Pegasus X is the default home app (read again each time it comes back
     // to the front); not on Android: false, and the signal never comes.
     Q_PROPERTY(bool homeButtonSupported READ homeButtonSupported NOTIFY homeButtonChanged)
@@ -139,6 +143,9 @@ public:
     QVariantList bluetoothDevices() const { return m_bt_devices; }
     bool powerMenuEnabled() const { return m_power_menu; }
     bool homeButtonSupported() const { return m_home_button; }
+    /// (main.qml) the Home press goes to the theme: homeButtonPressed(), or
+    /// homeButtonClosedMenu() when it closed Pegasus X's menu
+    Q_INVOKABLE void deliverHomeButton(bool closedMenu);
 
     Q_INVOKABLE bool openPowerMenu();
 
@@ -157,6 +164,10 @@ signals:
     void powerMenuChanged();
     void homeButtonChanged();
     void homeButtonPressed();
+    void homeButtonClosedMenu();
+    /// (Pegasus X itself, main.qml: a Home press to route; it answers with
+    /// deliverHomeButton. Not for themes.)
+    void homeButtonRequested();
 
 private slots:
     void poll_battery();
