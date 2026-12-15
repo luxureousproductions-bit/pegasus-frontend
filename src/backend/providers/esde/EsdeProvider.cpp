@@ -308,6 +308,49 @@ void load_find_rules(const QString& log_tag, const QString& path, HashMap<QStrin
         Log::warning(log_tag, LOGMSG("`%1`: %2").arg(path, xml.errorString()));
 }
 
+/// Pegasus X's own systems (resources/pegasusx_systems.xml), read after the
+/// others: a system that's already there keeps everything it has and gets
+/// the file types and emulators it doesn't have yet, after its own (Nintendo
+/// Switch: .nup and Peanuts Native); one that isn't there is added as it is
+/// (Nintendo Switch 2)
+void add_pegasusx_systems(const QString& log_tag, HashMap<QString, EsdeSystem>& systems, std::vector<QString>& order)
+{
+    HashMap<QString, EsdeSystem> own;
+    std::vector<QString> own_order;
+    bool unused = false;
+    load_systems(log_tag, QStringLiteral(":/esde/pegasusx_systems.xml"), own, own_order, unused);
+
+    static const QRegularExpression rx_space(QStringLiteral("\\s+"));
+    for (const QString& name : own_order) {
+        EsdeSystem& extra = own.at(name);
+        auto it = systems.find(name);
+        if (it == systems.end()) {
+            order.push_back(name);
+            systems.emplace(name, std::move(extra));
+            continue;
+        }
+        EsdeSystem& sys = it->second;
+        const QStringList have = sys.extensions.split(rx_space, Qt::SkipEmptyParts);
+        for (const QString& ext : extra.extensions.split(rx_space, Qt::SkipEmptyParts)) {
+            if (!have.contains(ext))
+                sys.extensions += QLatin1Char(' ') + ext;
+        }
+        for (const EsdeCommand& cmd : extra.commands) {
+            const bool known = std::any_of(sys.commands.cbegin(), sys.commands.cend(),
+                [&cmd](const EsdeCommand& other) { return other.raw == cmd.raw; });
+            if (!known)
+                sys.commands.push_back(cmd);
+        }
+    }
+}
+
+/// Pegasus X's own emulators (resources/pegasusx_find_rules.xml), read after
+/// the others: an emulator of the same name above is the one kept
+void add_pegasusx_find_rules(const QString& log_tag, HashMap<QString, QStringList>& emulators)
+{
+    load_find_rules(log_tag, QStringLiteral(":/esde/pegasusx_find_rules.xml"), emulators);
+}
+
 GamelistInfo read_gamelist(const QString& esde_dir, const QString& system_name, const QStringList& system_dirs)
 {
     GamelistInfo info;
@@ -1371,12 +1414,9 @@ ImportSetup load_import_setup(const QString& esde_dir)
         bool unused = false;
         load_systems(log_tag, esde_list_file(QStringLiteral("es_systems.xml")), out.systems, out.order, unused);
     }
-    // Pegasus X's own systems (Nintendo Switch 2, .nup), last: a system of
-    // the same name above is the one kept; no launch command of their own
-    {
-        bool unused = false;
-        load_systems(log_tag, QStringLiteral(":/esde/pegasusx_systems.xml"), out.systems, out.order, unused);
-    }
+    // Pegasus X's own systems, last (Nintendo Switch 2; .nup for Nintendo
+    // Switch too, added to its own file types)
+    add_pegasusx_systems(log_tag, out.systems, out.order);
 
     // the ROMs folders: ES-DE's setting, the usual "ROMs" folders, and the
     // parent folders of the game directories set in Pegasus
@@ -3125,9 +3165,14 @@ struct EmulatorSetup {
                 it->second.commands = std::move(merged);
             }
         }
+        // Pegasus X's own systems and emulators, after ES-DE's (Nintendo
+        // Switch 2; Peanuts Native for it and for Nintendo Switch, which
+        // keeps ES-DE's default)
+        add_pegasusx_systems(ctx.log_tag, systems, order);
         if (!esde_dir.isEmpty())
             load_find_rules(ctx.log_tag, esde_dir % QStringLiteral("/custom_systems/es_find_rules.xml"), ctx.emulators);
         load_find_rules(ctx.log_tag, esde_list_file(QStringLiteral("es_find_rules.xml")), ctx.emulators);
+        add_pegasusx_find_rules(ctx.log_tag, ctx.emulators);
 
         // Pegasus X: builds ES-DE doesn't know yet, added to its emulators
         // (the screen name doesn't have to be exact: if it's named
@@ -4585,6 +4630,7 @@ QSet<QString> emulator_packages()
     if (!esde_dir.isEmpty())
         load_find_rules(tag, esde_dir % QStringLiteral("/custom_systems/es_find_rules.xml"), emulators);
     load_find_rules(tag, esde_list_file(QStringLiteral("es_find_rules.xml")), emulators);
+    add_pegasusx_find_rules(tag, emulators);
 
     QSet<QString> out;
     for (const auto& pair : emulators) {

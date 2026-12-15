@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Pegasus X: emulators ES-DE doesn't have, in ES-DE's format. Read after
+     ES-DE's own list (es_find_rules.xml) and your ES-DE custom_systems, so an
+     emulator of the same name there is the one used. -->
+<ruleList>
+    <emulator name="PEANUTS-NATIVE">
+        <!-- Peanuts Native, for .nup files (Nintendo Switch, Switch 2). Its
+             Launch screen takes the game file's path in the "game" extra -->
+        <rule type="androidpackage">
+            <entry>dev.nxnative.android.peanuts/dev.nxnative.android.peanuts.Launch</entry>
+        </rule>
+    </emulator>
+</ruleList>

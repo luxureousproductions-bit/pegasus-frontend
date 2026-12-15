@@ -1208,10 +1208,10 @@ PY
         echo "    OK: no launch command for Nintendo Switch 2"
     fi
     SW="$CFG/gamedirectory/switch/metadata.pegasus.txt"
-    if grep -q "Super Mario Odyssey.nsp" "$SW" 2>/dev/null && ! grep -q "Stray Package.nup" "$SW"; then
-        echo "    OK: Nintendo Switch takes its .nsp, not the .nup"
+    if grep -q "Super Mario Odyssey.nsp" "$SW" 2>/dev/null && grep -q "Super Mario Party Jamboree.nup" "$SW"; then
+        echo "    OK: Nintendo Switch takes its .nsp and its .nup"
     else
-        echo "    FAILED: Nintendo Switch's list (gamedirectory/switch) isn't .nsp only:"
+        echo "    FAILED: Nintendo Switch's list (gamedirectory/switch) doesn't have both its .nsp and its .nup:"
         grep "^file:" "$SW" 2>/dev/null | sed 's/^/        /'
     fi
     strip_ansi "$R/logs/01-first-start.stdout" | grep -h "Test: ROM folder \`" | sed 's/^/    /'

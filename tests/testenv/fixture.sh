@@ -91,11 +91,11 @@ pic "$N/Star Fox 64 (USA)/boxFront.png" 400x280 "#339" "SF64 boxFront"
 pic "$N/Star Fox 64 (USA)/screenshot.png" 640x480 "#933" "SF64 screenshot"
 
 # -- Nintendo Switch 2 (.nup, Pegasus X's own system) next to Nintendo Switch ---------------
-# (a .nup in the switch folder isn't a Switch game: only switch2 takes .nup)
+# (both take .nup: a Switch game with its Switch 2 update stays in the switch folder)
 mkdir -p "$T/MyGames/switch2" "$T/MyGames/switch"
 rom "$T/MyGames/switch2/Donkey Kong Bananza.nup"
 rom "$T/MyGames/switch/Super Mario Odyssey.nsp"
-rom "$T/MyGames/switch/Stray Package.nup"
+rom "$T/MyGames/switch/Super Mario Party Jamboree.nup"
 
 # -- a ROM folder with its own gamelist.xml and a two-disc game ----------------------------
 for d in 1 2; do

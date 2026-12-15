@@ -3,6 +3,57 @@
 Newest first. Each entry is one commit on `pegasus-x`, so any of them can be
 rolled back on its own with `git revert <commit>`.
 
+## 2026-12-14
+
+### Nintendo Switch takes .nup too; Peanuts Native for Switch and Switch 2
+
+- **What:** `.nup` files (Peanuts Native's packages) in a Nintendo Switch
+  folder are now Switch games, eg. a Switch game with its Switch 2 update,
+  which stays a Switch game; before, only Nintendo Switch 2 took them and a
+  Switch folder skipped them. Peanuts Native is now an emulator Pegasus X
+  knows: it's offered in Library for Nintendo Switch and Nintendo Switch 2
+  (for the system or for one game), and it's how a Switch 2 game launches
+  when nothing else is set. For Nintendo Switch, ES-DE's emulators stay
+  first and its default (Eden) is still the default: pick Peanuts Native in
+  Library for the .nup games (or the whole system). As for every system, if
+  the default emulator isn't installed, the first installed one is used.
+- **Why:** the .nup games of a Switch collection didn't show up, and Peanuts
+  Native couldn't be picked anywhere, for Switch or Switch 2.
+- **How:** Pegasus X's own systems file (`pegasusx_systems.xml`) now also
+  adds to a system that's already there (ES-DE's, or your ES-DE
+  custom_systems one): the file types and emulators it doesn't have yet,
+  after its own; a system that isn't there is still added as it is. Library
+  reads that file too now (it didn't, so Switch 2 had no emulators there).
+  Peanuts Native is in a new file of the same kind, `pegasusx_find_rules.xml`
+  (`dev.nxnative.android.peanuts/.Launch`, the game file's path in the
+  `game` extra, as Peanuts Native's Launch screen takes it), read after
+  ES-DE's lists, so an emulator of the same name there wins. ES-DE's own
+  files aren't edited (the Android build refreshes them from ES-DE).
+- **Not changed:** ES-DE's files, the other systems and their emulators,
+  launch lines you've set (collection or game), where Switch 2 games go (the
+  switch2 folder), art, scraping, MainActivity, the power menu service,
+  themes. Stock Pegasus: no such files.
+- **Tests:** the test environment's Switch folder has a .nsp and a .nup now,
+  and its check expects both in Nintendo Switch (it checked the .nup was
+  left out before); Nintendo Switch 2 still gets its .nup and no launch line
+  written into its file. Locally (desktop build with the test environment's
+  ES-DE code, not committed): a small program on a switch folder (a .nsp and
+  a .nup) and a switch2 folder (a .nup) found 2 Switch games and 1 Switch 2
+  game; Library's choices for Nintendo Switch were ES-DE's (Eden first and
+  recommended) and then Peanuts Native, launching `am start -n
+  dev.nxnative.android.peanuts/dev.nxnative.android.peanuts.Launch -e game
+  {file.path}`; for Nintendo Switch 2, Peanuts Native (it had none before).
+  The unit tests pass (three QML tests can't run locally: no QtTest QML
+  module here). The test environment couldn't finish its first-start setup
+  locally, so its results come from CI only.
+- **Files:** `src/backend/providers/esde/EsdeProvider.cpp`,
+  `src/backend/providers/esde/resources/pegasusx_systems.xml`,
+  `src/backend/providers/esde/resources/pegasusx_find_rules.xml` (new),
+  `src/backend/providers/esde/esde.qrc`,
+  `src/backend/providers/esde/resources/README.md`,
+  `tests/testenv/fixture.sh`, `tests/testenv/run.sh`, `CHANGELOG.md`.
+- **Commit:** "Nintendo Switch takes .nup too; Peanuts Native for Switch and Switch 2".
+
 ## 2026-12-10
 
 ### Home button: closes Pegasus X's menu first, then the theme shows its Home
