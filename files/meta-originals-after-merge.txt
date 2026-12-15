@@ -1,0 +1,15 @@
+0e26781f81b537f6caeb5de788bd1d56  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/my_snes_picks/metadata.pegasus.txt
+158f438150125aacfa21280c78021bfe  /home/runner/work/_temp/px/storage/ES-DE/gamelists/snes/gamelist.xml
+172b3c250f5e6dc3a47fdd7d431c43d9  /home/runner/work/_temp/px/Pegasus/gamecube/metadata.pegasus.txt
+3642f28a4d658013d88d77eb84553d7e  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/snes/metadata.pegasus.txt
+6d83f72138a62291be13ac2440127a03  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/n64/metadata.pegasus.txt
+829836317b08f4be105ff682a43ab39f  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/imported-folders.json
+86a3af8f630a16d591eee8fd970b484e  /home/runner/work/_temp/px/MyGames/psx/gamelist.xml
+aa8e41e778cef24eb590a098d0c686a4  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/switch2/metadata.pegasus.txt
+b0eda2de69be78d90e34bd8e59edab41  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/switch/metadata.pegasus.txt
+bb727d7adadc9a3398ce4287f562fa4c  /home/runner/work/_temp/px/MetaTest/metadata.pegasus.txt
+c4b5e5f18f088d167801b0b371968810  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/psx/metadata.pegasus.txt
+e649fe1bb345d176f6d97c4dac5c92ff  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/android/metadata.pegasus.txt
+e68dd0c56774b34e548892a23e86b886  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/gc/metadata.pegasus.txt
+e9e7591bf99b480834175ee0831c43b2  /home/runner/work/_temp/px/storage/ROMs/metadata.pegasus.txt
+ebab2a0dc53bf666e242547a97ab957d  /home/runner/work/_temp/px/home/.config/pegasus-frontend/gamedirectory/gba/metadata.pegasus.txt

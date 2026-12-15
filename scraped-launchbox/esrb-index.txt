@@ -1,0 +1,7 @@
+nintendo_64.json: "Not Rated" 452, "E - Everyone" 214, "" 72, "T - Teen" 54, "M - Mature" 28, "EC - Early Childhood" 2
+nintendo_game_boy_advance.json: "Not Rated" 1096, "E - Everyone" 799, "" 339, "T - Teen" 95, "E10+ - Everyone 10+" 49, "M - Mature" 8, "EC - Early Childhood" 3
+nintendo_gamecube.json: "E - Everyone" 288, "T - Teen" 197, "Not Rated" 156, "" 91, "M - Mature" 48, "E10+ - Everyone 10+" 35, "EC - Early Childhood" 1, "RP - Rating Pending" 1
+nintendo_switch.json: "E - Everyone" 2833, "T - Teen" 2115, "E10+ - Everyone 10+" 1615, "" 1424, "M - Mature" 812, "Not Rated" 128
+nintendo_switch_2.json: "T - Teen" 72, "E - Everyone" 60, "E10+ - Everyone 10+" 49, "M - Mature" 28, "" 13, "Not Rated" 7, "RP - Rating Pending" 4
+sony_playstation.json: "" 1841, "Not Rated" 1424, "E - Everyone" 868, "T - Teen" 360, "M - Mature" 102, "EC - Early Childhood" 40, "E10+ - Everyone 10+" 16, "RP - Rating Pending" 2
+super_nintendo_entertainment_system.json: "Not Rated" 2420, "" 365, "E - Everyone" 161, "T - Teen" 14, "M - Mature" 4

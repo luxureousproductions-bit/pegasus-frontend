@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- This is the ES-DE game systems configuration file for Android -->
+<systemList>
+    <system>
+        <name>gbh</name>
+        <fullname>Nintendo Game Boy Hacks</fullname>
+        <path>%ROMPATH%/gbh</path>
+        <extension>.bs .BS .cgb .CGB .dmg .DMG .gb .GB .gbc .GBC .gbx .GBX .sgb .SGB .sfc .SFC .smc .SMC .7z .7Z .zip .ZIP</extension>
+        <command label="G

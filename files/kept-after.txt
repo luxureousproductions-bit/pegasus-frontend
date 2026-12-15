@@ -1,0 +1,39 @@
+028e137edfb2743de53b8e3d60b20887  /home/runner/work/_temp/px/storage/ROMs/snes/Super Mario World (USA).sfc
+158f438150125aacfa21280c78021bfe  /home/runner/work/_temp/px/storage/ES-DE/gamelists/snes/gamelist.xml
+1905d6259aea559f5fed2788fb6c91ab  /home/runner/work/_temp/px/storage/ROMs/gba/Metroid Fusion (USA).gba
+212872d704c5ead7cf923d6d37b2949c  /home/runner/work/_temp/px/storage/ROMs/snes/Chrono Trigger (USA).sfc
+2756cd60949c41672a970939a29df79e  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/Star Fox 64 (USA)/boxFront.png
+2789df5f6cfac5bc1aced7c503d480f0  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/physicalmedia/Super Mario World (USA).png
+349d4d93cc9f1c5571a646a9da82159c  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/3dboxes/Super Mario World (USA).png
+3ddffb41c93688a17022efb9ede39d11  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/3D Boxes/Mario Kart 64 (USA).png
+402c5afbfa7cc52f9d6695e937212cfd  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/wheel/Mario Kart 64 (USA).png
+402c5afbfa7cc52f9d6695e937212cfd  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/marquees/Super Mario World (USA).png
+47bb17182c7f4a20743c56b99ff89567  /home/runner/work/_temp/px/MyGames/switch2/Donkey Kong Bananza.nup
+49fb607b7ea44525b4d8d22fc6dc961b  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/covers/Super Mario World (USA).png
+4fa451cabebe0f7361e7878a160f2bae  /home/runner/work/_temp/px/MyGames/Nintendo 64/Star Fox 64 (USA).z64
+59efd42012a969f8791fc32145fa8bf7  /home/runner/work/_temp/px/MyGames/psx/Crash Bandicoot (USA).chd
+60da1ba62efec06bfb964c299386ab4e  /home/runner/work/_temp/px/PXFolder/themes/OtherTheme/theme.qml
+60da1ba62efec06bfb964c299386ab4e  /home/runner/work/_temp/px/home/.config/pegasus-frontend/themes/FakeXBSX/theme.qml
+75ccd6f8c005240752b02658f737c3cb  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA).m3u
+78482214087e78a7c62cbbac0c92fe43  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/screenshot/Mario Kart 64 (USA).png
+7fc3242bc001d8343c96373cfcfc91ab  /home/runner/work/_temp/px/MyGames/switch/Super Mario Party Jamboree.nup
+85d9fafe6a7fb05be725fdc0f51f68f3  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/screenshots/Chrono Trigger (USA).png
+86a3af8f630a16d591eee8fd970b484e  /home/runner/work/_temp/px/MyGames/psx/gamelist.xml
+86df760de5abad48b9fee77b7e9d027f  /home/runner/work/_temp/px/MyGames/Nintendo 64/Mario Kart 64 (USA).z64
+880760543aa9dc3d6f10a0463fb63107  /home/runner/work/_temp/px/MyGames/psx/skraper/box2d/Crash Bandicoot (USA).zip
+8a9dea7c5a45342d1de10812d6c6fe84  /home/runner/work/_temp/px/storage/ES-DE/downloaded_media/snes/screenshots/Super Mario World (USA).png
+8da857f8f1864c9f73f4b8d38199d47f  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 1).bin
+9f15943ce89750a8792ab9cb1aba98d2  /home/runner/work/_temp/px/MyGames/switch/Super Mario Odyssey.nsp
+a241786a9dd53fc54dca71283c462db8  /home/runner/work/_temp/px/MyGames/psx/media/Crash Bandicoot (USA).zip
+a3a514b598fac130683591cfa824cdcd  /home/runner/work/_temp/px/storage/ES-DE/settings/es_settings.xml
+a42ff41289816d2be0fed74adb98be36  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 2).cue
+a4433caa74c9cafe24c498a607a97fbc  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/fanart/Mario Kart 64 (USA).png
+bc7564fe8281f9b9602b4e10a30e2002  /home/runner/work/_temp/px/MyGames/psx/media/crash.png
+bf348fe0e3b13b20c5d702d426f89095  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/Star Fox 64 (USA)/screenshot.png
+c20e4cadb22a9940811171c21f086ae2  /home/runner/work/_temp/px/outside.txt
+cad8266ab8be624c868918598056d717  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 1).cue
+cc034657966d2cfc2708000a062d6486  /home/runner/work/_temp/px/MyGames/Nintendo 64/media/covers/Mario Kart 64 (USA).png
+d7679e68a52b1289278ca833c5e076ae  /home/runner/work/_temp/px/MyGames/psx/Final Fantasy VII (USA) (Disc 2).bin
+e9e7591bf99b480834175ee0831c43b2  /home/runner/work/_temp/px/storage/ROMs/metadata.pegasus.txt
+efe9e9445115c16e15497044ad7d8d97  /home/runner/work/_temp/px/MyGames/psx/Extra/Ape Escape (USA).chd
+f3b618f6a932f8bae305d1a2a14acd77  /home/runner/work/_temp/px/storage/ROMs/snes/The Legend of Zelda - A Link to the Past (USA).sfc
