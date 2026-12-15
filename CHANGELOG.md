@@ -5,6 +5,35 @@ rolled back on its own with `git revert <commit>`.
 
 ## 2026-12-14
 
+### Library: a game's File row shows its full path; no Extensions row
+
+- **What:** on a game's page in Library, the File row (below Title) can now
+  be selected like the other rows: A / Enter, a click or a tap opens a
+  dialog with the game file's full path (the row only has room for part of
+  it); A or B closes it. A collection's page no longer has an Extensions
+  row: Pegasus X finds the games by their file types without it.
+- **Why:** you asked for it: the File row showed a cut-off path that couldn't
+  be opened, and Extensions was almost always empty (it only showed an
+  `extensions:` line the collection's own metadata file has).
+- **How:** the File row is a row of its own kind (it was an info line,
+  which can't be selected) and opens the editor's usual dialog with an OK
+  button. That dialog's text now also breaks inside a word that's too long
+  for a line (a path has no spaces), instead of running past the edge.
+- **Not changed:** an `extensions:` line already in a metadata file stays
+  and still works (it just isn't shown or edited here); the file itself (no
+  renaming); the other rows, keys and touch; themes; stock Pegasus.
+- **Tests:** checks.py and dupprops.py pass on MetadataEditor.qml. Locally,
+  desktop build: a collection page (GameCube) shows Name, Short name,
+  Emulator, no Extensions; on Metroid Prime's page, D-pad Down to File and
+  Enter opened the dialog with the full path wrapped over three lines; Enter
+  closed it; a mouse click on the row opened it again; Escape (B) closed
+  it; X on the row did nothing; no QML errors. The test environment's
+  Library step (12 Downs on a collection page, then Enter) now lands on the
+  first game, one row further, as the Extensions row is gone: only a
+  screenshot is taken there.
+- **Files:** `src/frontend/menu/settings/MetadataEditor.qml`, `CHANGELOG.md`.
+- **Commit:** "Library: a game's File row shows its full path; no Extensions row".
+
 ### Nintendo Switch takes .nup too; Peanuts Native for Switch and Switch 2
 
 - **What:** `.nup` files (Peanuts Native's packages) in a Nintendo Switch

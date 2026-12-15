@@ -1066,7 +1066,6 @@ FocusScope {
     readonly property var collectionFields: [
         { "key": "name", "label": qsTr("Name") + api.tr, "type": "text" },
         { "key": "shortname", "label": qsTr("Short name") + api.tr, "type": "text" },
-        { "key": "extensions", "label": qsTr("Extensions") + api.tr, "type": "text" },
         { "key": "launch", "label": qsTr("Emulator") + api.tr, "type": "command" },
     ]
     property var collDetails: ({})   // the open collection's own lines (launch, extensions, default)
@@ -2056,9 +2055,9 @@ FocusScope {
                     out.push({ "kind": "test", "text": root.page === "game" ? qsTr("Test this game") + api.tr
                                                                             : qsTr("Test with a game") + api.tr,
                                "value": root.page === "game" ? "" : root.games[0].title });
-                // the game's file, below its title
+                // the game's file, below its title (A: its full path)
                 if (root.page === "game" && f.key === "title")
-                    out.push({ "kind": "info", "text": qsTr("File") + api.tr, "value": root.fileShown() });
+                    out.push({ "kind": "filepath", "text": qsTr("File") + api.tr, "value": root.fileShown() });
                 // what the ROM folder's gamelist and metadata say, below the rating
                 if (root.page === "game" && f.key === "rating" && !root.isAndroidCollection(root.collObj))
                     out.push({ "kind": "origdetails", "text": qsTr("Import the details again...") + api.tr,
@@ -2449,6 +2448,8 @@ FocusScope {
                 root.askOriginal("art");
             else if (row.kind === "origdetails")
                 root.askOriginal("details");
+            else if (row.kind === "filepath")
+                root.showFilePath();
             else if (row.kind === "emulist")
                 root.updateEmulatorList();
             else if (row.kind === "customrules")
@@ -3091,6 +3092,13 @@ FocusScope {
             return "./" + path.substring(base.length + 1);
         return path;
     }
+    // the game's file, its full path, in a dialog (the row only has room for part of it)
+    function showFilePath() {
+        var path = game ? String(game.path || game.key || "") : "";
+        chooser.openFor(qsTr("File") + api.tr + "\n" + (path !== "" ? path : "—"), [
+            { "act": "ok", "text": qsTr("OK") + api.tr },
+        ], function(act) {});
+    }
     function dirOf(path) {
         var s = String(path || "");
         return s.substring(0, s.lastIndexOf("/"));
@@ -3309,7 +3317,8 @@ FocusScope {
                     font.family: globalFonts.sans
                     font.pixelSize: vpx(18)
                     horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
+                    // (a long path has no spaces to break at: it breaks anywhere then)
+                    wrapMode: Text.Wrap
                     padding: font.pixelSize
                 }
             }
